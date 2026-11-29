@@ -66,6 +66,39 @@ describe('mermaid label text', () => {
   }, 60_000)
 })
 
+describe('mermaid natural size', () => {
+  it('declares a natural px size equal to the viewBox on every light and dark svg', async () => {
+    const outcome = await buildScenario('mermaid-natural-size', {
+      write: true
+    })
+    const postDir = join(outcome.outputDir ?? '', 'writing', 'wide')
+    const svgs = existsSync(postDir)
+      ? readdirSync(postDir).filter((name) =>
+          /^diagram-.*\.(light|dark)\.svg$/.test(name)
+        )
+      : []
+
+    expect(svgs).toHaveLength(2)
+    for (const name of svgs) {
+      const svg = readFileSync(join(postDir, name), 'utf8')
+      const root = svg.match(/<svg\b[^>]*>/)?.[0] ?? ''
+      const attr = (key: string) =>
+        root.match(new RegExp(`\\s${key}="([^"]*)"`))?.[1] ?? ''
+      const box = attr('viewBox')
+        .trim()
+        .split(/[\s,]+/)
+        .map(Number)
+
+      expect(box, name).toHaveLength(4)
+      expect(attr('width'), name).toMatch(/^\d+(\.\d+)?(px)?$/)
+      expect(attr('height'), name).toMatch(/^\d+(\.\d+)?(px)?$/)
+      expect(Number.parseFloat(attr('width')), name).toBeCloseTo(box[2], 1)
+      expect(Number.parseFloat(attr('height')), name).toBeCloseTo(box[3], 1)
+      expect(box[2], name).toBeGreaterThan(600)
+    }
+  }, 60_000)
+})
+
 const COLOR_PROPERTIES =
   'fill|stroke|stop-color|flood-color|lighting-color|color|background|background-color|border-color|outline-color'
 const TRANSPARENT_VALUES = new Set([

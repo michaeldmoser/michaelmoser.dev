@@ -112,7 +112,15 @@ function renderAppearance(
   const svg = renderer.renderSvgSync(`${directive}\n${source}`, {
     optionsJson: JSON.stringify({ version: 3, svg: { pipeline: 'static' } })
   })
-  return mapRendererColors(svg, themeVariables)
+  return withNaturalSize(mapRendererColors(svg, themeVariables))
+}
+
+function withNaturalSize(svg: string): string {
+  const { width, height } = viewBoxSize(svg)
+  return svg.replace(/<svg\b[^>]*>/, (root) => {
+    const bare = root.replace(/\s(?:width|height)="[^"]*"/g, '')
+    return bare.replace('<svg', `<svg width="${width}" height="${height}"`)
+  })
 }
 
 const fontFamilyDeclaration = /(--mermaid-font-family:)[^;}]*/g
