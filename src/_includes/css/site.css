@@ -634,6 +634,9 @@
 
   figure.mermaid {
     overflow-x: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .mermaid-light,
@@ -642,8 +645,26 @@
   }
 
   .mermaid-expand {
-    display: inline-block;
-    margin-block-start: var(--space-1);
+    order: -1;
+    align-self: flex-end;
+    margin-block-end: var(--space-1);
+    padding-inline: var(--space-1);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .mermaid-expand::before {
+    content: "[" / "";
+    color: var(--color-border);
+  }
+
+  .mermaid-expand::after {
+    content: "]" / "";
+    color: var(--color-border);
+  }
+
+  .mermaid-expand:hover {
+    color: var(--color-accent);
   }
 
   .mermaid-dark {
