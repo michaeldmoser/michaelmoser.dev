@@ -323,6 +323,201 @@ describe('site css diagram dark mode filter', () => {
   })
 })
 
+type ColorContext = {
+  theme: 'dark' | 'light' | null
+  os: 'dark' | 'light'
+}
+
+function appliesIn(selector: string, context: ColorContext) {
+  const conditions = [
+    ...selector.matchAll(
+      /:root(\[data-theme=(\w+)\]|:not\(\[data-theme(?:=(\w+))?\]\))?/g
+    )
+  ]
+  return conditions.every((match) => {
+    if (!match[1]) return true
+    if (match[2]) return context.theme === match[2]
+    if (match[3]) return context.theme !== match[3]
+    return context.theme === null
+  })
+}
+
+function specificity(selector: string) {
+  const withoutAttributes = selector.replace(/\[[^\]]*\]/g, '')
+  const attributes = (selector.match(/\[[^\]]*\]/g) ?? []).length
+  const classes = (withoutAttributes.match(/\.[\w-]+/g) ?? []).length
+  const pseudos = (withoutAttributes.match(/:(?!not\()[\w-]+/g) ?? []).length
+  return attributes + classes + pseudos
+}
+
+function displayedImage(image: string, context: ColorContext) {
+  const matches: { specificity: number; order: number; value: string }[] = []
+  let order = 0
+  postcss.parse(css).walkRules((rule) => {
+    const mediaQueries: string[] = []
+    for (
+      let parent: postcss.Node | undefined = rule.parent;
+      parent;
+      parent = parent.parent
+    ) {
+      if (
+        parent.type === 'atrule' &&
+        (parent as postcss.AtRule).name === 'media'
+      ) {
+        mediaQueries.push((parent as postcss.AtRule).params)
+      }
+    }
+    const mediaApplies = mediaQueries.every((query) => {
+      const scheme = /prefers-color-scheme:\s*(dark|light)/.exec(query)
+      return !scheme || scheme[1] === context.os
+    })
+    rule.walkDecls('display', (decl) => {
+      if (decl.parent !== rule) return
+      for (const raw of rule.selectors) {
+        const selector = normalizeSelector(raw)
+        order += 1
+        if (!mediaApplies) continue
+        if (!new RegExp(`\\.${image}(?![\\w-])\\s*$`).test(selector)) continue
+        if (!appliesIn(selector, context)) continue
+        matches.push({
+          specificity: specificity(selector),
+          order,
+          value: decl.value.replace(/\s*!important/, '').trim()
+        })
+      }
+    })
+  })
+  matches.sort((a, b) => a.specificity - b.specificity || a.order - b.order)
+  const winner = matches[matches.length - 1]
+  return winner ? winner.value !== 'none' : true
+}
+
+const colorContexts: [string, ColorContext, 'dark' | 'light'][] = [
+  ['dark chosen on a light OS', { theme: 'dark', os: 'light' }, 'dark'],
+  ['light chosen on a dark OS', { theme: 'light', os: 'dark' }, 'light'],
+  ['no choice on a dark OS', { theme: null, os: 'dark' }, 'dark'],
+  ['no choice on a light OS', { theme: null, os: 'light' }, 'light']
+]
+
+describe('site css mermaid image switching', () => {
+  it.each(colorContexts)(
+    'shows only the matching diagram image for %s',
+    (_label, context, expected) => {
+      const other = expected === 'dark' ? 'light' : 'dark'
+      expect(displayedImage(`mermaid-${expected}`, context)).toBe(true)
+      expect(displayedImage(`mermaid-${other}`, context)).toBe(false)
+    }
+  )
+})
+
+const layerOrder: string[] = []
+postcss.parse(css).walkAtRules('layer', (atRule) => {
+  for (const name of atRule.params.split(',')) {
+    const trimmed = name.trim()
+    if (trimmed && !layerOrder.includes(trimmed)) layerOrder.push(trimmed)
+  }
+})
+
+const tokenPattern =
+  /::?[\w-]+(?:\([^)]*\))?|\.[\w-]+|#[\w-]+|\[[^\]]*\]|[\w-]+|\*/g
+
+function compoundMatches(compound: string, allowed: string[]) {
+  const tokens = compound.match(tokenPattern) ?? []
+  return tokens.every((token) => allowed.includes(token))
+}
+
+function matchesChain(
+  selector: string,
+  subject: string[],
+  ancestors: string[]
+) {
+  const compounds = selector.split(/\s*[>+~]\s*|\s+/).filter(Boolean)
+  const last = compounds[compounds.length - 1]
+  if (!last || !compoundMatches(last, subject)) return false
+  return compounds
+    .slice(0, -1)
+    .every((compound) => compoundMatches(compound, [...ancestors, ...subject]))
+}
+
+function elementCount(selector: string) {
+  const withoutAttributes = selector.replace(/\[[^\]]*\]/g, '')
+  return (withoutAttributes.match(/(?:^|[\s>+~])[a-z][\w-]*/g) ?? []).length
+}
+
+function cascadeWinner(prop: string, subject: string[], ancestors: string[]) {
+  const matches: { rank: number[]; value: string }[] = []
+  let order = 0
+  postcss.parse(css).walkRules((rule) => {
+    order += 1
+    let layerRank = Number.POSITIVE_INFINITY
+    for (
+      let parent: postcss.Node | undefined = rule.parent;
+      parent;
+      parent = parent.parent
+    ) {
+      if (parent.type !== 'atrule') continue
+      const atRule = parent as postcss.AtRule
+      if (
+        atRule.name === 'media' &&
+        /print|prefers-color-scheme|min-width/.test(atRule.params)
+      ) {
+        return
+      }
+      if (atRule.name === 'layer') {
+        layerRank = layerOrder.indexOf(atRule.params.trim())
+      }
+    }
+    rule.walkDecls(prop, (decl) => {
+      if (decl.parent !== rule) return
+      for (const raw of rule.selectors) {
+        const selector = normalizeSelector(raw)
+        if (!matchesChain(selector, subject, ancestors)) continue
+        matches.push({
+          rank: [
+            decl.important ? 1 : 0,
+            layerRank,
+            specificity(selector),
+            elementCount(selector),
+            order
+          ],
+          value: decl.value.trim()
+        })
+      }
+    })
+  })
+  matches.sort((a, b) => {
+    for (let i = 0; i < a.rank.length; i += 1) {
+      if (a.rank[i] !== b.rank[i]) return a.rank[i] < b.rank[i] ? -1 : 1
+    }
+    return 0
+  })
+  return matches[matches.length - 1]?.value
+}
+
+const diagramFigure = ['figure', '.mermaid']
+const pageAncestors = ['.prose', 'body', 'main', 'article', ':root', 'html']
+
+describe('site css mermaid narrow screen scrolling', () => {
+  it('scrolls the diagram frame horizontally', () => {
+    expect(cascadeWinner('overflow-x', diagramFigure, pageAncestors)).toBe(
+      'auto'
+    )
+  })
+
+  it.each(['mermaid-light', 'mermaid-dark'])(
+    'keeps the %s image at natural width by lifting the max-width cap',
+    (image) => {
+      expect(
+        cascadeWinner(
+          'max-width',
+          ['img', `.${image}`],
+          [...pageAncestors, ...diagramFigure]
+        )
+      ).toBe('none')
+    }
+  )
+})
+
 const calloutBase = /\.callout(?![\w-])/
 const calloutTypes = ['note', 'tip', 'warning', 'tradeoff']
 const calloutSurfaceProps = [

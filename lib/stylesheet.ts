@@ -66,7 +66,12 @@ function isRawColor(component: string): boolean {
 }
 
 function isRawMeasure(component: string): boolean {
-  return !isVar(component) && component !== '0' && component !== 'inherit'
+  return (
+    !isVar(component) &&
+    component !== '0' &&
+    component !== 'inherit' &&
+    component !== 'none'
+  )
 }
 
 function isRawFontShorthandSize(component: string): boolean {

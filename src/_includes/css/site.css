@@ -630,6 +630,37 @@
     }
   }
 
+  figure.mermaid {
+    overflow-x: auto;
+  }
+
+  .mermaid-light,
+  .mermaid-dark {
+    max-width: none;
+  }
+
+  .mermaid-dark {
+    display: none;
+  }
+
+  :root[data-theme="dark"] .mermaid-light {
+    display: none;
+  }
+
+  :root[data-theme="dark"] .mermaid-dark {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .mermaid-light {
+      display: none;
+    }
+
+    :root:not([data-theme="light"]) .mermaid-dark {
+      display: block;
+    }
+  }
+
   .resume-role {
     padding-block: var(--line-1);
   }

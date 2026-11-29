@@ -74,6 +74,20 @@ describe('findRawValues', () => {
     expect(findRawValues(css)).toEqual([])
   })
 
+  it.each(['max-width', 'max-inline-size'])(
+    'passes the none keyword for %s',
+    (property) => {
+      expect(findRawValues(`.x { ${property}: none; }`)).toEqual([])
+    }
+  )
+
+  it('still reports a real max-width measure next to a max-width none', () => {
+    const css = '.x { max-width: none; } .y { max-width: 40rem; }'
+    expect(findRawValues(css)).toEqual([
+      { selector: '.y', property: 'max-width', value: '40rem' }
+    ])
+  })
+
   it('does not report raw values inside a top-level :root token block', () => {
     const css =
       ':root { --color-bg: #ffffff; --space-2: 8px; color-scheme: light dark; }'
