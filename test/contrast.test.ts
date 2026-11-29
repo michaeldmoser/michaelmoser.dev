@@ -46,6 +46,13 @@ const reportCss = [
   '--color-callout-label: light-dark(#000000, #ffffff);',
   '--color-focus: light-dark(#000000, #ffffff);',
   '--color-border: light-dark(#000000, #ffffff);',
+  '--color-diagram-surface: light-dark(#ffffff, #000000);',
+  '--color-diagram-node-fill: light-dark(#ffffff, #000000);',
+  '--color-diagram-node-border: light-dark(#000000, #ffffff);',
+  '--color-diagram-text: light-dark(#000000, #ffffff);',
+  '--color-diagram-line: light-dark(#000000, #ffffff);',
+  '--color-diagram-cluster-fill: light-dark(#ffffff, #000000);',
+  '--color-diagram-cluster-border: light-dark(#000000, #ffffff);',
   '}',
   '@media print { :root { --color-text: #666666; } }'
 ].join('\n')
@@ -61,7 +68,13 @@ const reportPairs = [
   ['--color-code-punctuation', '--color-code-surface'],
   ['--color-callout-label', '--color-callout-surface'],
   ['--color-focus', '--color-surface'],
-  ['--color-border', '--color-surface']
+  ['--color-border', '--color-surface'],
+  ['--color-diagram-text', '--color-diagram-node-fill'],
+  ['--color-diagram-text', '--color-diagram-surface'],
+  ['--color-diagram-text', '--color-diagram-cluster-fill'],
+  ['--color-diagram-line', '--color-diagram-surface'],
+  ['--color-diagram-node-border', '--color-diagram-surface'],
+  ['--color-diagram-cluster-border', '--color-diagram-surface']
 ]
 
 const reportContexts = {
@@ -112,6 +125,30 @@ describe('contrastReport', () => {
     expect(rowFor('print', '--color-border').threshold).toBe(3)
   })
 
+  it('uses 4.5 for diagram text pairs and 3 for diagram line and border pairs in light and dark', () => {
+    const thresholdFor = (
+      context: string,
+      foreground: string,
+      background: string
+    ) =>
+      contrastReport(reportCss).find(
+        (r) =>
+          r.context === context &&
+          r.foreground === foreground &&
+          r.background === background
+      )?.threshold
+    for (const context of ['light', 'dark']) {
+      for (const [fg, bg] of reportPairs.filter(([fg]) =>
+        fg.startsWith('--color-diagram-')
+      )) {
+        const expected = fg === '--color-diagram-text' ? 4.5 : 3
+        expect(thresholdFor(context, fg, bg), `${context} ${fg} on ${bg}`).toBe(
+          expected
+        )
+      }
+    }
+  })
+
   it('marks a row as passing only when its ratio meets its threshold', () => {
     expect(rowFor('light', '--color-text').pass).toBe(true)
     expect(rowFor('dark', '--color-link').pass).toBe(true)
@@ -150,7 +187,7 @@ describe('contrastReport on the shipped stylesheet', () => {
     const actual = rows.map(
       (r) => `${r.context}|${r.foreground}|${r.background}`
     )
-    expect(expected).toHaveLength(33)
+    expect(expected).toHaveLength(51)
     expect(actual.sort()).toEqual(expected.sort())
   })
 

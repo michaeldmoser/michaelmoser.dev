@@ -35,7 +35,21 @@ const PAIRS: [foreground: string, background: string, threshold: number][] = [
   ),
   ['--color-callout-label', '--color-callout-surface', TEXT],
   ['--color-focus', '--color-surface', NON_TEXT],
-  ['--color-border', '--color-surface', NON_TEXT]
+  ['--color-border', '--color-surface', NON_TEXT],
+  ...['node-fill', 'surface', 'cluster-fill'].map(
+    (background): [string, string, number] => [
+      '--color-diagram-text',
+      `--color-diagram-${background}`,
+      TEXT
+    ]
+  ),
+  ...['line', 'node-border', 'cluster-border'].map(
+    (foreground): [string, string, number] => [
+      `--color-diagram-${foreground}`,
+      '--color-diagram-surface',
+      NON_TEXT
+    ]
+  )
 ]
 
 function linearize(channel: number): number {
