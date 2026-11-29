@@ -80,6 +80,8 @@
     --list-marker-indent: calc(var(--space-3) * -1);
     --underline-offset: 0.2em;
     --icon-size: 1.5rem;
+    --target-size: 2.75rem;
+    --overlay-size: 100%;
     --diagram-dark-filter: invert(1) hue-rotate(180deg);
 
     color-scheme: light dark;
@@ -664,6 +666,94 @@
     :root:not([data-theme="light"]) .mermaid-dark {
       display: block;
     }
+  }
+
+  .diagram-viewer {
+    inset: 0;
+    inline-size: var(--overlay-size);
+    block-size: var(--overlay-size);
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    overflow: hidden;
+  }
+
+  .diagram-viewer[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .diagram-viewer::backdrop {
+    background-color: var(--color-surface);
+  }
+
+  .diagram-viewer-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+
+  .diagram-viewer-title {
+    flex: 1 1 var(--space-5);
+    min-inline-size: 0;
+    margin: 0;
+    font-size: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .diagram-viewer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .diagram-viewer-button {
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    padding-inline: var(--space-1);
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
+    cursor: pointer;
+  }
+
+  .diagram-viewer-button:hover {
+    border-color: var(--color-text);
+  }
+
+  .diagram-viewer-stage {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .diagram-viewer-stage:active {
+    cursor: grabbing;
+  }
+
+  .diagram-viewer-canvas {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    transform-origin: 0 0;
+  }
+
+  .diagram-viewer-canvas > img {
+    max-inline-size: none;
+  }
+
+  .diagram-viewer-description {
+    display: none;
   }
 
   .resume-role {
