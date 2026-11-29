@@ -143,6 +143,34 @@
     );
     --color-code-function: var(--color-link);
     --color-code-punctuation: var(--color-text);
+    --color-diagram-surface: light-dark(
+      var(--palette-latte-base),
+      var(--palette-mocha-base)
+    );
+    --color-diagram-node-fill: light-dark(
+      var(--palette-latte-mantle),
+      var(--palette-mocha-mantle)
+    );
+    --color-diagram-node-border: light-dark(
+      var(--palette-latte-overlay2),
+      var(--palette-mocha-overlay0)
+    );
+    --color-diagram-text: light-dark(
+      var(--palette-latte-text),
+      var(--palette-mocha-text)
+    );
+    --color-diagram-line: light-dark(
+      var(--palette-latte-subtext0),
+      var(--palette-mocha-subtext0)
+    );
+    --color-diagram-cluster-fill: light-dark(
+      var(--palette-latte-base),
+      var(--palette-mocha-base)
+    );
+    --color-diagram-cluster-border: light-dark(
+      var(--palette-latte-overlay2),
+      var(--palette-mocha-overlay0)
+    );
   }
 
   :root[data-theme="light"] {

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { resolveColors } from './stylesheet.ts'
 
 export type Appearance = 'light' | 'dark'
 
@@ -11,23 +12,156 @@ export interface RenderedDiagram {
   files: Map<string, string>
 }
 
+export type ThemeVariables = Record<string, string | boolean>
+
+export type DiagramThemes = Record<Appearance, ThemeVariables>
+
 const appearances: Appearance[] = ['light', 'dark']
+
+const diagramFontFamily = 'Arimo, Arial, sans-serif'
 
 export function diagramHash(source: string): string {
   return createHash('sha256').update(source).digest('hex').slice(0, 8)
 }
 
+export function diagramThemeVariables(
+  css: string,
+  appearance: Appearance
+): ThemeVariables {
+  const colors = resolveColors(css, { os: appearance })
+  const token = (name: string) => colors[`--color-diagram-${name}`]
+  const surface = token('surface')
+  const nodeFill = token('node-fill')
+  const nodeBorder = token('node-border')
+  const text = token('text')
+  const clusterFill = token('cluster-fill')
+  const clusterBorder = token('cluster-border')
+  return {
+    background: surface,
+    primaryColor: nodeFill,
+    primaryBorderColor: nodeBorder,
+    primaryTextColor: text,
+    secondaryColor: nodeFill,
+    secondaryBorderColor: nodeBorder,
+    secondaryTextColor: text,
+    tertiaryColor: clusterFill,
+    tertiaryBorderColor: clusterBorder,
+    tertiaryTextColor: text,
+    lineColor: token('line'),
+    arrowheadColor: token('line'),
+    textColor: text,
+    titleColor: text,
+    nodeTextColor: text,
+    mainBkg: nodeFill,
+    secondBkg: nodeFill,
+    nodeBkg: nodeFill,
+    nodeBorder,
+    border1: nodeBorder,
+    border2: nodeBorder,
+    clusterBkg: clusterFill,
+    clusterBorder,
+    edgeLabelBackground: surface,
+    labelBackground: surface,
+    altBackground: clusterFill,
+    noteBkgColor: nodeFill,
+    noteBorderColor: nodeBorder,
+    noteTextColor: text,
+    errorBkgColor: nodeFill,
+    errorTextColor: text,
+    filterColor: nodeBorder,
+    actorBkg: nodeFill,
+    actorBorder: nodeBorder,
+    actorTextColor: text,
+    actorLineColor: nodeBorder,
+    signalColor: text,
+    signalTextColor: text,
+    labelBoxBkgColor: nodeFill,
+    labelBoxBorderColor: nodeBorder,
+    labelTextColor: text,
+    loopTextColor: text,
+    activationBkgColor: nodeFill,
+    activationBorderColor: nodeBorder,
+    sequenceNumberColor: text,
+    stateBkg: nodeFill,
+    stateLabelColor: text,
+    labelColor: text,
+    compositeBackground: surface,
+    compositeTitleBackground: nodeFill,
+    compositeBorder: nodeBorder,
+    transitionColor: token('line'),
+    transitionLabelColor: text,
+    specialStateColor: token('line'),
+    innerEndBackground: surface,
+    dropShadow: 'none',
+    useGradient: false,
+    fontFamily: diagramFontFamily
+  }
+}
+
 function renderAppearance(
   renderer: SvgRenderer,
   source: string,
-  appearance: Appearance
+  themeVariables: ThemeVariables
 ): string {
-  return renderer.renderSvgSync(source, {
-    optionsJson: JSON.stringify({
-      version: 3,
-      theme: { preset: 'editor', appearance }
-    })
+  const init = {
+    theme: 'base',
+    themeVariables,
+    flowchart: { htmlLabels: false }
+  }
+  const directive = `%%{init: ${JSON.stringify(init)}}%%`
+  const svg = renderer.renderSvgSync(`${directive}\n${source}`, {
+    optionsJson: JSON.stringify({ version: 3, svg: { pipeline: 'static' } })
   })
+  return mapRendererColors(svg, themeVariables)
+}
+
+const fontFamilyDeclaration = /(--mermaid-font-family:)[^;}]*/g
+
+export function diagramText(svg: string): string {
+  const withoutStyles = svg.replace(/<style[\s\S]*?<\/style>/g, '')
+  const nodes = withoutStyles.match(/>[^<>]+(?=<)/g) ?? []
+  return nodes
+    .map((node) => node.slice(1))
+    .join('')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+}
+
+export function embedFont(svg: string, woff2: Uint8Array): string {
+  const face =
+    '@font-face{font-family:Arimo;' +
+    `src:url(data:font/woff2;base64,${Buffer.from(woff2).toString('base64')}) ` +
+    'format("woff2")}'
+  return svg
+    .replace(fontFamilyDeclaration, `$1${diagramFontFamily}`)
+    .replace('<style>', `<style>${face}`)
+}
+
+function hexLiteral(...digits: string[]): RegExp {
+  return new RegExp(`(?<![\\w&])#(?:${digits.join('|')})(?![\\w-])`, 'gi')
+}
+
+function mapRendererColors(svg: string, vars: ThemeVariables): string {
+  const surface = String(vars.background)
+  const fill = String(vars.mainBkg)
+  const border = String(vars.nodeBorder)
+  const text = String(vars.textColor)
+  const line = String(vars.lineColor)
+  const cluster = String(vars.clusterBkg)
+  return svg
+    .replace(/(\.labelBkg\{background-color:)rgba\([^)]*\)/g, `$1${surface}`)
+    .replace(hexLiteral('000000', '000', '999999', '999'), line)
+    .replace(hexLiteral('ffffff', 'fff'), surface)
+    .replace(hexLiteral('eaeaea', 'edf2ae'), fill)
+    .replace(hexLiteral('666666', '666'), border)
+    .replace(hexLiteral('e0e0e0'), cluster)
+    .replace(hexLiteral('9c9985', '595237'), text)
+    .replace(/(?<![\w-])(?:rgba?|hsla?)\([^)]*\)/g, border)
+    .replace(/(stroke|fill)="black"/g, `$1="${line}"`)
+    .replace(/color:red/g, `color:${text}`)
 }
 
 function accessibilityLine(source: string, key: string): string {
@@ -53,21 +187,58 @@ function escapeAttribute(text: string): string {
     .replaceAll('<', '&lt;')
 }
 
+function scopeIds(svg: string, appearance: Appearance): string {
+  return svg.replaceAll('merman', `merman-${appearance}`)
+}
+
+function viewBoxSize(svg: string): { width: string; height: string } {
+  const box = svg.match(/<svg[^>]*\sviewBox="([^"]+)"/)?.[1] ?? '0 0 0 0'
+  const [, , width, height] = box.split(/\s+/)
+  return { width, height }
+}
+
+export function standaloneDiagram(light: string, dark: string): string {
+  const { width, height } = viewBoxSize(light)
+  const embedded = (appearance: Appearance, svg: string) =>
+    `<g class="mermaid-${appearance}">${scopeIds(svg, appearance).trim()}</g>`
+  const style =
+    '.mermaid-dark{display:none}' +
+    '@media (prefers-color-scheme: dark){' +
+    '.mermaid-light{display:none}.mermaid-dark{display:inline}}'
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" ` +
+    `xmlns:xlink="http://www.w3.org/1999/xlink" ` +
+    `viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
+    `<style>${style}</style>${embedded('light', light)}` +
+    `${embedded('dark', dark)}</svg>\n`
+  )
+}
+
 export function renderDiagram(
   renderer: SvgRenderer,
   source: string,
-  inputPath: string
+  inputPath: string,
+  themes: DiagramThemes
 ): RenderedDiagram {
   const hash = diagramHash(source)
   const alt = escapeAttribute(diagramAlt(source, inputPath))
   const files = new Map<string, string>()
   const images = appearances.map((appearance) => {
     const name = `diagram-${hash}.${appearance}.svg`
-    files.set(name, renderAppearance(renderer, source, appearance))
+    files.set(name, renderAppearance(renderer, source, themes[appearance]))
     return `<img class="mermaid-${appearance}" src="${name}" alt="${alt}" eleventy:ignore>`
   })
+  const standalone = `diagram-${hash}.svg`
+  files.set(
+    standalone,
+    standaloneDiagram(
+      files.get(`diagram-${hash}.light.svg`) ?? '',
+      files.get(`diagram-${hash}.dark.svg`) ?? ''
+    )
+  )
+  const expand = `<a class="mermaid-expand" href="${standalone}">Expand diagram</a>`
   return {
-    html: `<figure class="mermaid">${images.join('')}</figure>\n`,
+    html: `<figure class="mermaid">${images.join('')}${expand}</figure>\n`,
     files
   }
 }
@@ -85,6 +256,10 @@ export class DiagramRegistry {
 
   filesFor(inputPath: string): Map<string, string> {
     return this.byPage.get(inputPath) ?? new Map()
+  }
+
+  allFiles(): Map<string, string>[] {
+    return [...this.byPage.values()]
   }
 
   clear() {

@@ -1,4 +1,4 @@
-import { copyFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
 import type {
   BuildResult,
@@ -12,10 +12,18 @@ import { createNodeEngine, type MermanEngine } from '@mermanjs/node'
 import { build } from 'esbuild'
 import { load } from 'js-yaml'
 import markdownItContainer from 'markdown-it-container'
+import subsetFont from 'subset-font'
 import { calloutLabel, parseCalloutType } from './lib/callouts.ts'
 import { devOnlyPolicy } from './lib/dev-only.ts'
 import { altProblem, diagramClasses, isLocalImage } from './lib/images.ts'
-import { DiagramRegistry, renderDiagram } from './lib/mermaid.ts'
+import {
+  DiagramRegistry,
+  type DiagramThemes,
+  diagramText,
+  diagramThemeVariables,
+  embedFont,
+  renderDiagram
+} from './lib/mermaid.ts'
 import {
   checkPosts,
   draftPolicy,
@@ -25,6 +33,7 @@ import {
 } from './lib/posts.ts'
 import { checkResume } from './lib/resume.ts'
 import { tsxExtension } from './lib/tsx.ts'
+import { compileSiteCss } from './src/_includes/site-css.ts'
 
 async function bundleBrowserScript(entry: string): Promise<string> {
   const result = await build({
@@ -241,6 +250,15 @@ function copyPostImages(results: BuildResult[]) {
 
 const diagrams = new DiagramRegistry()
 let mermaidEngine: MermanEngine | undefined
+let diagramThemes: DiagramThemes | undefined
+
+async function resolveDiagramThemes(): Promise<DiagramThemes> {
+  const css = await compileSiteCss()
+  return {
+    light: diagramThemeVariables(css, 'light'),
+    dark: diagramThemeVariables(css, 'dark')
+  }
+}
 
 type FenceRule = (
   tokens: { info: string; content: string }[],
@@ -261,16 +279,31 @@ function renderMermaidFences(md: FenceRenderer) {
     if (token.info.trim() !== 'mermaid') {
       return render(tokens, idx, options, env, self)
     }
-    if (!mermaidEngine) {
+    if (!mermaidEngine || !diagramThemes) {
       throw new Error('Mermaid engine is not running')
     }
     const { html, files } = renderDiagram(
       mermaidEngine,
       token.content,
-      env.page.inputPath
+      env.page.inputPath,
+      diagramThemes
     )
     diagrams.add(env.page.inputPath, files)
     return html
+  }
+}
+
+async function embedDiagramFonts() {
+  const font = readFileSync(
+    join(import.meta.dirname, 'src/_includes/fonts/Arimo-Regular.ttf')
+  )
+  for (const files of diagrams.allFiles()) {
+    for (const [name, svg] of [...files]) {
+      const subset = await subsetFont(font, diagramText(svg), {
+        targetFormat: 'woff2'
+      })
+      files.set(name, embedFont(svg, subset))
+    }
   }
 }
 
@@ -286,10 +319,12 @@ export default function (eleventyConfig: UserConfig) {
   eleventyConfig.on('eleventy.before', async () => {
     diagrams.clear()
     mermaidEngine ??= await createNodeEngine()
+    diagramThemes = await resolveDiagramThemes()
   })
   eleventyConfig.on('eleventy.after', async ({ results, outputMode }) => {
     if (outputMode === 'fs') {
       copyPostImages(results)
+      await embedDiagramFonts()
       writeDiagrams(results)
     }
     await mermaidEngine?.dispose()
