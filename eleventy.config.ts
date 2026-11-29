@@ -389,6 +389,9 @@ export default function (eleventyConfig: UserConfig) {
   eleventyConfig.addGlobalData('copyCodeScript', () =>
     bundleBrowserScript('copy-code.ts')
   )
+  eleventyConfig.addGlobalData('diagramViewerScript', () =>
+    bundleBrowserScript('diagram-viewer.ts')
+  )
   eleventyConfig.addPassthroughCopy({
     'src/assets/favicon.svg': 'favicon.svg',
     'src/assets/apple-touch-icon.png': 'apple-touch-icon.png',

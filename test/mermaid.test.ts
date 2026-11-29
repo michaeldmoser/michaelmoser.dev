@@ -99,6 +99,44 @@ describe('mermaid natural size', () => {
   }, 60_000)
 })
 
+describe('diagram viewer script loading', () => {
+  let outcome: Awaited<ReturnType<typeof buildScenario>>
+
+  beforeAll(async () => {
+    outcome = await buildScenario('mermaid')
+  }, 60_000)
+
+  function pageHtml(url: string) {
+    return outcome.results?.find((result) => result.url === url)?.content ?? ''
+  }
+
+  it.each(['/writing/flowchart/', '/writing/states/', '/writing/sequence/'])(
+    'loads the deferred diagram-viewer script on the diagram post %s',
+    (url) => {
+      expect(pageHtml(url)).toMatch(
+        /<script\b(?=[^>]*\bsrc="\/assets\/js\/diagram-viewer\.js")(?=[^>]*\bdefer\b)[^>]*>/
+      )
+    }
+  )
+
+  it('builds the diagram-viewer script asset', () => {
+    expect(
+      outcome.results?.some(
+        (result) => result.url === '/assets/js/diagram-viewer.js'
+      )
+    ).toBe(true)
+  })
+
+  it.each(['/', '/writing/', '/writing/plain/'])(
+    'does not reference the diagram-viewer script on %s',
+    (url) => {
+      const page = pageHtml(url)
+      expect(page).not.toBe('')
+      expect(page).not.toContain('diagram-viewer.js')
+    }
+  )
+})
+
 const COLOR_PROPERTIES =
   'fill|stroke|stop-color|flood-color|lighting-color|color|background|background-color|border-color|outline-color'
 const TRANSPARENT_VALUES = new Set([

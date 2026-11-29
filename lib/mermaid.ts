@@ -257,6 +257,10 @@ export function renderDiagram(
   }
 }
 
+export function hasDiagrams(html: string): boolean {
+  return /<figure class="mermaid"/.test(html)
+}
+
 export function feedDiagrams(html: string): string {
   return html.replace(
     /<figure class="mermaid"[^>]*>([\s\S]*?)<\/figure>/g,

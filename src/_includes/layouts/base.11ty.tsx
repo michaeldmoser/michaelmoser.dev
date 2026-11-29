@@ -1,4 +1,5 @@
 import { html } from 'jsx-async-runtime'
+import { hasDiagrams } from '#lib/mermaid.ts'
 import { pageMeta, type SeoSite } from '#lib/seo.ts'
 import { Footer } from '../components/footer.tsx'
 import { HeadIcons } from '../components/head-icons.tsx'
@@ -70,6 +71,9 @@ export default function base(data: {
           <script src='/assets/js/theme.js' defer></script>
           {data.isPost ? (
             <script src='/assets/js/copy-code.js' defer></script>
+          ) : null}
+          {hasDiagrams(data.content) ? (
+            <script src='/assets/js/diagram-viewer.js' defer></script>
           ) : null}
         </head>
         <body>
