@@ -38,6 +38,7 @@ declare module '@11ty/eleventy' {
       parser: (contents: string) => unknown
     ): void
     addPlugin(plugin: unknown, options?: unknown): void
+    on(event: 'eleventy.before', callback: () => void | Promise<void>): void
     on(
       event: 'eleventy.after',
       callback: (payload: {

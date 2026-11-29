@@ -1,4 +1,4 @@
-import { copyFileSync, readdirSync } from 'node:fs'
+import { copyFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
 import type {
   BuildResult,
@@ -8,12 +8,14 @@ import type {
 } from '@11ty/eleventy'
 import { eleventyImageTransformPlugin } from '@11ty/eleventy-img'
 import syntaxHighlight from '@11ty/eleventy-plugin-syntaxhighlight'
+import { createNodeEngine, type MermanEngine } from '@mermanjs/node'
 import { build } from 'esbuild'
 import { load } from 'js-yaml'
 import markdownItContainer from 'markdown-it-container'
 import { calloutLabel, parseCalloutType } from './lib/callouts.ts'
 import { devOnlyPolicy } from './lib/dev-only.ts'
 import { altProblem, diagramClasses, isLocalImage } from './lib/images.ts'
+import { DiagramRegistry, renderDiagram } from './lib/mermaid.ts'
 import {
   checkPosts,
   draftPolicy,
@@ -237,12 +239,63 @@ function copyPostImages(results: BuildResult[]) {
   }
 }
 
+const diagrams = new DiagramRegistry()
+let mermaidEngine: MermanEngine | undefined
+
+type FenceRule = (
+  tokens: { info: string; content: string }[],
+  idx: number,
+  options: unknown,
+  env: { page: { inputPath: string } },
+  self: unknown
+) => string
+
+interface FenceRenderer {
+  renderer: { rules: { fence: FenceRule } }
+}
+
+function renderMermaidFences(md: FenceRenderer) {
+  const render = md.renderer.rules.fence
+  md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+    const token = tokens[idx]
+    if (token.info.trim() !== 'mermaid') {
+      return render(tokens, idx, options, env, self)
+    }
+    if (!mermaidEngine) {
+      throw new Error('Mermaid engine is not running')
+    }
+    const { html, files } = renderDiagram(
+      mermaidEngine,
+      token.content,
+      env.page.inputPath
+    )
+    diagrams.add(env.page.inputPath, files)
+    return html
+  }
+}
+
+function writeDiagrams(results: BuildResult[]) {
+  for (const { inputPath, outputPath } of results) {
+    for (const [name, svg] of diagrams.filesFor(inputPath)) {
+      writeFileSync(join(dirname(outputPath), name), svg)
+    }
+  }
+}
+
 export default function (eleventyConfig: UserConfig) {
-  eleventyConfig.on('eleventy.after', ({ results, outputMode }) => {
+  eleventyConfig.on('eleventy.before', async () => {
+    diagrams.clear()
+    mermaidEngine ??= await createNodeEngine()
+  })
+  eleventyConfig.on('eleventy.after', async ({ results, outputMode }) => {
     if (outputMode === 'fs') {
       copyPostImages(results)
+      writeDiagrams(results)
     }
+    await mermaidEngine?.dispose()
+    mermaidEngine = undefined
   })
+  eleventyConfig.amendLibrary('md', renderMermaidFences)
   eleventyConfig.addPlugin(syntaxHighlight)
   eleventyConfig.htmlTransformer.setPosthtmlProcessOptions({
     recognizeNoValueAttribute: true
