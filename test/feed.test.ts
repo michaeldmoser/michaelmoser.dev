@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { XMLParser, XMLValidator } from 'fast-xml-parser'
 import { describe, expect, it } from 'vitest'
 import { renderAtomFeed } from '../lib/feed.ts'
+import { buildScenario } from './scenario.ts'
 
 interface ParsedLink {
   '@_href'?: string
@@ -53,6 +56,32 @@ function parseFeed(xml: string) {
 function asArray<T>(value: T | T[]): T[] {
   return Array.isArray(value) ? value : [value]
 }
+
+describe('feed entry for a post with a mermaid diagram', () => {
+  it('embeds the standalone svg as an img with the diagram alt and no inline svg', async () => {
+    const { outputDir } = await buildScenario('mermaid-feed', { write: true })
+    const entries = asArray<ParsedEntry>(
+      parseFeed(readFileSync(join(outputDir ?? '', 'feed.xml'), 'utf8')).entry
+    )
+    const entry = entries.find(
+      (candidate) =>
+        candidate.id === 'https://michaelmoser.dev/writing/flowchart/'
+    )
+    const content = entry?.content['#text'] ?? ''
+
+    expect(content).not.toContain('<svg')
+    const imgs = content.match(/<img[^>]*>/g) ?? []
+    expect(imgs).toHaveLength(1)
+    const img = imgs[0] ?? ''
+    const src = img.match(/\ssrc="([^"]+)"/)?.[1] ?? ''
+    expect(src).toMatch(
+      /^https:\/\/michaelmoser\.dev\/writing\/flowchart\/diagram-[0-9a-f]{8}\.svg$/
+    )
+    expect(img).toContain(
+      'alt="Request flow. A request goes from the client to the server and back."'
+    )
+  }, 60_000)
+})
 
 describe('renderAtomFeed with no posts', () => {
   const xml = renderAtomFeed({ site, posts: [] })

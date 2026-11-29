@@ -1,6 +1,7 @@
 import type { CollectionItem } from '@11ty/eleventy'
 import { convertHtmlToAbsoluteUrls } from '@11ty/eleventy-plugin-rss'
 import { type FeedSite, renderAtomFeed } from '../lib/feed.ts'
+import { feedDiagrams } from '../lib/mermaid.ts'
 
 type FeedItem = CollectionItem & { templateContent: string }
 
@@ -13,9 +14,11 @@ async function toFeedPost(site: FeedSite, post: FeedItem) {
         ? `Draft: ${post.data.title}`
         : String(post.data.title),
     date: post.date,
-    contentHtml: await convertHtmlToAbsoluteUrls(post.templateContent, url, {
-      closingSingleTag: 'slash'
-    })
+    contentHtml: await convertHtmlToAbsoluteUrls(
+      feedDiagrams(post.templateContent),
+      url,
+      { closingSingleTag: 'slash' }
+    )
   }
 }
 

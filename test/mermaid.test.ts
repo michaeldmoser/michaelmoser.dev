@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { resolveColors } from '../lib/stylesheet.ts'
@@ -43,6 +43,26 @@ describe('mermaid syntax failures', () => {
     expect(failureText(outcome.error)).toContain(
       'garbled-diagram-post/index.md'
     )
+  }, 60_000)
+})
+
+describe('mermaid label text', () => {
+  it('keeps label text containing merman unchanged in every rendered svg', async () => {
+    const outcome = await buildScenario('mermaid-merman-label', {
+      write: true
+    })
+    const postDir = join(outcome.outputDir ?? '', 'writing', 'engine')
+    const svgs = existsSync(postDir)
+      ? readdirSync(postDir).filter((name) => /^diagram-.*\.svg$/.test(name))
+      : []
+
+    expect(svgs.filter((name) => name.endsWith('.light.svg'))).toHaveLength(1)
+    expect(svgs.filter((name) => name.endsWith('.dark.svg'))).toHaveLength(1)
+    expect(svgs).toHaveLength(3)
+    for (const name of svgs) {
+      const svg = readFileSync(join(postDir, name), 'utf8')
+      expect(svg, name).toMatch(/>\s*merman engine\s*</)
+    }
   }, 60_000)
 })
 

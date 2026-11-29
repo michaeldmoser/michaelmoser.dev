@@ -188,7 +188,10 @@ function escapeAttribute(text: string): string {
 }
 
 function scopeIds(svg: string, appearance: Appearance): string {
-  return svg.replaceAll('merman', `merman-${appearance}`)
+  return svg.replace(
+    /(#|\bid="|\baria-(?:describedby|labelledby)=")merman/g,
+    `$1merman-${appearance}`
+  )
 }
 
 function viewBoxSize(svg: string): { width: string; height: string } {
@@ -241,6 +244,21 @@ export function renderDiagram(
     html: `<figure class="mermaid">${images.join('')}${expand}</figure>\n`,
     files
   }
+}
+
+export function feedDiagrams(html: string): string {
+  return html.replace(
+    /<figure class="mermaid">([\s\S]*?)<\/figure>/g,
+    (figure, inner: string) => {
+      const alt = inner.match(/\salt="([^"]*)"/)?.[1]
+      const href = inner.match(
+        /<a[^>]*class="mermaid-expand"[^>]*\shref="([^"]+)"/
+      )?.[1]
+      return alt === undefined || href === undefined
+        ? figure
+        : `<img src="${href}" alt="${alt}">`
+    }
+  )
 }
 
 export class DiagramRegistry {

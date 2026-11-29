@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { checkSite } from '../lib/site-check.ts'
+import { buildScenario } from './scenario.ts'
 
 const outputDir = (name: string) =>
   fileURLToPath(new URL(`./fixtures/output/${name}`, import.meta.url))
@@ -89,6 +90,19 @@ describe('checkSite font limits', () => {
 
     expect(result.errors).toEqual([])
   })
+})
+
+describe('checkSite with mermaid diagrams', () => {
+  it('reports no problems for a page with mermaid diagrams', async () => {
+    const built = await buildScenario('mermaid-site-check', { write: true })
+    const result = await checkSite(built.outputDir ?? '', options)
+    const diagramPages = result.errors.filter((e) =>
+      /^writing\/(flowchart|sequence|states)\//.test(e.file)
+    )
+
+    expect(built.error).toBeUndefined()
+    expect(diagramPages).toEqual([])
+  }, 60_000)
 })
 
 describe('checkSite favicon', () => {
