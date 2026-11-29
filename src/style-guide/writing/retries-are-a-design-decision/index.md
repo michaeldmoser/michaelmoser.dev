@@ -9,7 +9,20 @@ A retry is a promise about time. Somebody has to decide how long the caller is w
 
 ## One request, two attempts
 
-![Sequence diagram: the client posts to the API, the provider returns 503, the API retries after two seconds and gets 201](retry-sequence.svg)
+```mermaid
+sequenceDiagram
+  accTitle: Retrying a failed booking
+  accDescr: Sequence diagram: the client posts to the API, the provider returns 503, the API retries after two seconds and gets 201
+  participant Client
+  participant API
+  participant Provider
+  Client->>API: POST /bookings
+  API->>Provider: create
+  Provider-->>API: 503
+  API->>Provider: retry after 2s
+  Provider-->>API: 201
+  API-->>Client: 201
+```
 
 ::: tradeoff
 Retrying inside the API hides a provider blip from the client, but it also spends the client's timeout budget without telling them.

@@ -8,7 +8,17 @@ A backfill is a migration with no deadline and every opportunity to hurt product
 
 ## A backfill has states
 
-![State diagram: queued, running, paused, done, with a resume transition from paused back to running](backfill-states.svg)
+```mermaid
+stateDiagram-v2
+  accTitle: Backfill states
+  accDescr: State diagram: queued, running, paused, done, with a resume transition from paused back to running
+  [*] --> Queued
+  Queued --> Running
+  Running --> Paused
+  Paused --> Running: resume
+  Running --> Done
+  Done --> [*]
+```
 
 Every state is visible, and paused is a first-class state, not a crash.
 

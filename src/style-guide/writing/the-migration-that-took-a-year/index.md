@@ -10,7 +10,15 @@ We moved a sync service that never stops running from one queue to another witho
 
 The plan was dual writes, then dual reads, then a slow cut-over per account.
 
-![Flowchart: the sync worker writes to both the old and new queues, each read by its own consumer](queue-migration.svg)
+```mermaid
+flowchart LR
+  accTitle: Dual-write queue migration
+  accDescr: Flowchart: the sync worker writes to both the old and new queues, each read by its own consumer
+  W[Sync worker] -- write --> OQ[(Old queue)]
+  W -. dual write .-> NQ[(New queue)]
+  OQ --> OC[Old consumer]
+  NQ --> NC[New consumer]
+```
 
 ::: note
 Dual writes double your failure modes for as long as they run. Put an end date on them before you start.
