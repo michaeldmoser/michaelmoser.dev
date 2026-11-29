@@ -235,6 +235,27 @@ describe('rendered mermaid diagram', () => {
     expect(html).not.toMatch(/mermaid(\.min)?\.js/i)
   })
 
+  it('carries the diagram title and description on the figure while keeping its imgs and expand link', () => {
+    const opening = figure().match(/<figure[^>]*>/)?.[0] ?? ''
+    const attr = (name: string) =>
+      opening.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1]
+    const link =
+      figure().match(/<a[^>]*class="mermaid-expand"[^>]*>/)?.[0] ?? ''
+
+    expect(attr('data-title')).toBe('Request flow')
+    expect(attr('data-description')).toBe(
+      'A request goes from the client to the server and back.'
+    )
+    expect(srcOf(imgWithClass('mermaid-light'))).toMatch(
+      /^diagram-[0-9a-f]{8}\.light\.svg$/
+    )
+    expect(srcOf(imgWithClass('mermaid-dark'))).toMatch(
+      /^diagram-[0-9a-f]{8}\.dark\.svg$/
+    )
+    expect(link).toMatch(/\shref="diagram-[0-9a-f]{8}\.svg"/)
+    expect(figure()).toContain('Expand diagram')
+  })
+
   it.each(['mermaid-light', 'mermaid-dark'])(
     'gives the %s img the accTitle then the accDescr as its alt text',
     (className) => {

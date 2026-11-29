@@ -248,15 +248,18 @@ export function renderDiagram(
     )
   )
   const expand = `<a class="mermaid-expand" href="${standalone}">Expand diagram</a>`
+  const title = escapeAttribute(accessibilityLine(source, 'accTitle'))
+  const description = escapeAttribute(accessibilityLine(source, 'accDescr'))
+  const figure = `<figure class="mermaid" data-title="${title}" data-description="${description}">`
   return {
-    html: `<figure class="mermaid">${images.join('')}${expand}</figure>\n`,
+    html: `${figure}${images.join('')}${expand}</figure>\n`,
     files
   }
 }
 
 export function feedDiagrams(html: string): string {
   return html.replace(
-    /<figure class="mermaid">([\s\S]*?)<\/figure>/g,
+    /<figure class="mermaid"[^>]*>([\s\S]*?)<\/figure>/g,
     (figure, inner: string) => {
       const alt = inner.match(/\salt="([^"]*)"/)?.[1]
       const href = inner.match(
