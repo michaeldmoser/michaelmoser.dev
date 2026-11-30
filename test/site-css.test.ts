@@ -230,6 +230,36 @@ describe('site css code block overflow', () => {
   })
 })
 
+describe('site css neighbour title overflow', () => {
+  const titleRule = (selector: string) =>
+    /post-neighbours/.test(selector) && /\bstrong$/.test(selector.trim())
+  const lastValue = (
+    selectorTest: (selector: string) => boolean,
+    prop: string
+  ) => {
+    const values = declaredValues(selectorTest, [prop])
+    expect(values.length, `${prop} is declared`).toBeGreaterThan(0)
+    return values[values.length - 1].trim()
+  }
+
+  it('cuts a long neighbour title to one ellipsized line', () => {
+    expect(lastValue(titleRule, 'overflow')).toBe('hidden')
+    expect(lastValue(titleRule, 'text-overflow')).toBe('ellipsis')
+    expect(lastValue(titleRule, 'white-space')).toBe('nowrap')
+  })
+
+  it.each(['older', 'newer'])(
+    'lets the %s neighbour item shrink below its content width',
+    (side) => {
+      const item = new RegExp(`\\.post-neighbours-${side}(?![\\w-])\\s*$`)
+
+      expect(lastValue((selector) => item.test(selector), 'min-width')).toMatch(
+        /^0(px)?$/
+      )
+    }
+  )
+})
+
 type DiagramFilterRule = {
   selector: string
   filter: string

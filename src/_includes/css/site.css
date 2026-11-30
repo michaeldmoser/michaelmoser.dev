@@ -492,10 +492,20 @@
   .post-neighbours-older,
   .post-neighbours-newer {
     flex: 1 1 0;
+    min-width: 0;
   }
 
   .post-neighbours-newer {
     text-align: end;
+  }
+
+  .post-neighbours a strong {
+    display: inline-block;
+    max-width: var(--flex-full-row);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
   }
 
   .post-neighbours a {
