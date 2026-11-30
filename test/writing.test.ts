@@ -55,6 +55,93 @@ describe('post page', () => {
   })
 })
 
+describe('post page neighbour navigation with both neighbours', () => {
+  it('ends the middle post with a More writing nav linking Older, Index and Newer in order after the article', () => {
+    expect(valid.error).toBeUndefined()
+    const page = valid.results?.find(
+      (result) => result.url === '/writing/shipping-small-batches/'
+    )
+
+    expect(page).toBeDefined()
+    const main = mainOf(page?.content ?? '')
+    const afterArticle = main.split('</article>')[1] ?? ''
+    const nav = afterArticle.match(
+      /<nav\b[^>]*aria-label="More writing"[^>]*>[\s\S]*?<\/nav>/
+    )?.[0]
+
+    expect(nav).toBeDefined()
+    expect(nav).toMatch(/<nav\b[^>]*class="[^"]*\bpost-neighbours\b/)
+    expect(anchors(nav ?? '')).toEqual([
+      {
+        href: '/writing/measuring-what-matters/',
+        text: expect.stringMatching(/Older\s+Measuring What Matters/)
+      },
+      { href: '/writing/', text: 'Index' },
+      {
+        href: '/writing/reading-the-incident-log/',
+        text: expect.stringMatching(/Newer\s+Reading the Incident Log/)
+      }
+    ])
+  })
+})
+
+describe('post page neighbour navigation at either end of the list', () => {
+  function neighbourLinks(url: string) {
+    expect(valid.error).toBeUndefined()
+    const page = valid.results?.find((result) => result.url === url)
+    expect(page).toBeDefined()
+    const afterArticle = mainOf(page?.content ?? '').split('</article>')[1] ?? ''
+    const nav = afterArticle.match(
+      /<nav\b[^>]*aria-label="More writing"[^>]*>[\s\S]*?<\/nav>/
+    )?.[0]
+    expect(nav).toBeDefined()
+    return anchors(nav ?? '')
+  }
+
+  it('shows only Older and Index at the end of the newest post', () => {
+    expect(
+      neighbourLinks('/writing/reading-the-incident-log/')
+    ).toEqual([
+      {
+        href: '/writing/shipping-small-batches/',
+        text: expect.stringMatching(/Older\s+Shipping Small Batches/)
+      },
+      { href: '/writing/', text: 'Index' }
+    ])
+  })
+
+  it('shows only Index and Newer at the end of the oldest post', () => {
+    expect(
+      neighbourLinks('/writing/measuring-what-matters/')
+    ).toEqual([
+      { href: '/writing/', text: 'Index' },
+      {
+        href: '/writing/shipping-small-batches/',
+        text: expect.stringMatching(/Newer\s+Shipping Small Batches/)
+      }
+    ])
+  })
+})
+
+describe('post page neighbour navigation on a site with one post', () => {
+  it('shows only the Index link at the end of the only post', async () => {
+    const single = await buildScenario('single-post')
+
+    expect(single.error).toBeUndefined()
+    const page = single.results?.find(
+      (result) => result.url === '/writing/only-post/'
+    )
+    expect(page).toBeDefined()
+    const afterArticle =
+      mainOf(page?.content ?? '').split('</article>')[1] ?? ''
+    const nav = afterArticle.match(
+      /<nav\b[^>]*aria-label="More writing"[^>]*>[\s\S]*?<\/nav>/
+    )?.[0]
+    expect(nav).toBeDefined()
+    expect(anchors(nav ?? '')).toEqual([{ href: '/writing/', text: 'Index' }])
+  }, 60_000)
+})
+
 describe('writing index with several posts', () => {
   it('lists every post newest-first with a linked title, date and description', () => {
     expect(valid.error).toBeUndefined()
