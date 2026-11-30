@@ -139,6 +139,61 @@ describe('post page neighbour navigation on a site with one post', () => {
   }, 60_000)
 })
 
+describe('post page neighbour navigation in print', () => {
+  it('marks the More writing nav with the no-print class on every post page', () => {
+    expect(valid.error).toBeUndefined()
+    const posts = (valid.results ?? []).filter((result) =>
+      /^\/writing\/[a-z0-9-]+\/$/.test(result.url)
+    )
+    expect(posts).toHaveLength(3)
+
+    for (const post of posts) {
+      const navTag =
+        post.content.match(/<nav\b[^>]*aria-label="More writing"[^>]*>/)?.[0] ??
+        ''
+      const classes = navTag.match(/\sclass="([^"]*)"/)?.[1] ?? ''
+      expect(navTag, post.url).not.toBe('')
+      expect(classes.split(/\s+/), post.url).toContain('no-print')
+    }
+  })
+})
+
+describe('post page neighbour navigation when posts share an exact date', () => {
+  it('walks every post by Older links in the order the Writing index lists them', async () => {
+    const shared = await buildScenario('same-date')
+
+    expect(shared.error).toBeUndefined()
+    const pageAt = (url: string) =>
+      shared.results?.find((result) => result.url === url)
+    const postPattern = /^\/writing\/[a-z0-9-]+\/$/
+    const indexOrder = anchors(mainOf(pageAt('/writing/')?.content ?? ''))
+      .map((link) => link.href ?? '')
+      .filter((href) => postPattern.test(href))
+    expect(indexOrder).toHaveLength(3)
+
+    const olderOf = (url: string) => {
+      const page = pageAt(url)
+      expect(page).toBeDefined()
+      const afterArticle =
+        mainOf(page?.content ?? '').split('</article>')[1] ?? ''
+      const nav = afterArticle.match(
+        /<nav\b[^>]*aria-label="More writing"[^>]*>[\s\S]*?<\/nav>/
+      )?.[0]
+      expect(nav).toBeDefined()
+      return anchors(nav ?? '').find((link) => /^Older\b/.test(link.text))?.href
+    }
+
+    const visited = [indexOrder[0]]
+    let next = olderOf(indexOrder[0])
+    while (next && visited.length <= indexOrder.length) {
+      visited.push(next)
+      next = olderOf(next)
+    }
+
+    expect(visited).toEqual(indexOrder)
+  }, 60_000)
+})
+
 describe('writing index with several posts', () => {
   it('lists every post newest-first with a linked title, date and description', () => {
     expect(valid.error).toBeUndefined()
@@ -395,6 +450,21 @@ describe('drafts in a plain production build', () => {
     expect(plain.warnings.some((w) => w.includes('published-post'))).toBe(false)
   })
 
+  it('gives the published post no Newer link and links nowhere to the draft', () => {
+    expect(plain.error).toBeUndefined()
+    const page = pageAt('/writing/published-post/')
+
+    expect(page).toBeDefined()
+    const afterArticle =
+      mainOf(page?.content ?? '').split('</article>')[1] ?? ''
+    const nav = afterArticle.match(
+      /<nav\b[^>]*aria-label="More writing"[^>]*>[\s\S]*?<\/nav>/
+    )?.[0]
+    expect(nav).toBeDefined()
+    expect(anchors(nav ?? '')).toEqual([{ href: '/writing/', text: 'Index' }])
+    expect(page?.content).not.toContain('unfinished-thoughts')
+  })
+
   it('writes no page for the draft but still writes the published post', () => {
     expect(plain.error).toBeUndefined()
     expect(pageAt('/writing/published-post/')).toBeDefined()
@@ -448,6 +518,37 @@ describe('drafts under the dev server', () => {
     expect(visibleText(mainOf(publishedPage?.content ?? ''))).not.toMatch(
       marker
     )
+  })
+
+  it('links the draft and the post listed right after it to each other through Older and Newer', () => {
+    expect(served.error).toBeUndefined()
+    const neighbourLinks = (url: string) => {
+      const page = pageAt(url)
+      expect(page).toBeDefined()
+      const afterArticle =
+        mainOf(page?.content ?? '').split('</article>')[1] ?? ''
+      const nav = afterArticle.match(
+        /<nav\b[^>]*aria-label="More writing"[^>]*>[\s\S]*?<\/nav>/
+      )?.[0]
+      expect(nav).toBeDefined()
+      return anchors(nav ?? '')
+    }
+    const indexOrder = anchors(mainOf(pageAt('/writing/')?.content ?? ''))
+      .map((link) => link.href ?? '')
+      .filter((href) => /^\/writing\/[a-z0-9-]+\/$/.test(href))
+    const draftPosition = indexOrder.indexOf('/writing/unfinished-thoughts/')
+    expect(draftPosition).toBeGreaterThanOrEqual(0)
+    const olderUrl = indexOrder[draftPosition + 1]
+    expect(olderUrl).toBeDefined()
+
+    expect(neighbourLinks(olderUrl)).toContainEqual({
+      href: '/writing/unfinished-thoughts/',
+      text: expect.stringMatching(/Newer\s+Unfinished Thoughts/)
+    })
+    expect(neighbourLinks('/writing/unfinished-thoughts/')).toContainEqual({
+      href: olderUrl,
+      text: expect.stringMatching(/^Older\b/)
+    })
   })
 
   it.each(['/writing/', '/writing/tags/testing/'])(

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { checkSite } from '../lib/site-check.ts'
@@ -102,6 +103,33 @@ describe('checkSite with mermaid diagrams', () => {
 
     expect(built.error).toBeUndefined()
     expect(diagramPages).toEqual([])
+  }, 60_000)
+})
+
+describe('checkSite with neighbour navs', () => {
+  it('reports no problems for post pages carrying the more writing nav', async () => {
+    const built = await buildScenario('valid', { write: true })
+    const result = await checkSite(built.outputDir ?? '', options)
+    const slugs = [
+      'measuring-what-matters',
+      'reading-the-incident-log',
+      'shipping-small-batches'
+    ]
+    const postPages = result.errors.filter((e) =>
+      /^writing\/[^/]+\/index\.html$/.test(e.file)
+    )
+    const pageHtml = await Promise.all(
+      slugs.map((slug) =>
+        readFile(`${built.outputDir}/writing/${slug}/index.html`, 'utf8')
+      )
+    )
+
+    expect(built.error).toBeUndefined()
+    expect(pageHtml).toHaveLength(3)
+    for (const html of pageHtml) {
+      expect(html).toContain('More writing')
+    }
+    expect(postPages).toEqual([])
   }, 60_000)
 })
 
