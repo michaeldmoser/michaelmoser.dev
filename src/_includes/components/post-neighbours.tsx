@@ -1,4 +1,3 @@
-import { postNeighbours } from '#lib/posts.ts'
 import type { ListedPost } from './post-list.tsx'
 
 function NeighbourLink({
@@ -20,13 +19,12 @@ function NeighbourLink({
 }
 
 export function PostNeighbours({
-  posts,
-  url
+  older,
+  newer
 }: {
-  posts: ListedPost[]
-  url: string
+  older?: ListedPost
+  newer?: ListedPost
 }) {
-  const { older, newer } = postNeighbours(posts, url)
   return (
     <nav class='post-neighbours no-print' aria-label='More writing'>
       <ul>

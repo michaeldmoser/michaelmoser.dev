@@ -1,5 +1,6 @@
 import { html } from 'jsx-async-runtime'
 import { formatPostDate, isoDate } from '#lib/dates.ts'
+import { postNeighbours } from '#lib/posts.ts'
 import type { ListedPost } from '../components/post-list.tsx'
 import { PostNeighbours } from '../components/post-neighbours.tsx'
 
@@ -38,8 +39,7 @@ export default class PostLayout {
           {html(data.content)}
         </article>
         <PostNeighbours
-          posts={data.collections.posts}
-          url={data.page.url}
+          {...postNeighbours(data.collections.posts, data.page.url)}
         />
       </>
     )
