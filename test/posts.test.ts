@@ -3,6 +3,7 @@ import {
   checkPosts,
   draftPolicy,
   isCi,
+  postNeighbours,
   type PostEntry,
   type RunContext,
   selectFeatured,
@@ -391,6 +392,43 @@ describe('selectFeatured over-marking', () => {
     for (const name of unmarked) {
       expect(result.violations[0]).not.toContain(at(name))
     }
+  })
+})
+
+describe('postNeighbours', () => {
+  const newest = { url: '/writing/newest/' }
+  const middle = { url: '/writing/middle/' }
+  const oldest = { url: '/writing/oldest/' }
+  const posts = [newest, middle, oldest]
+
+  it('returns the newer and older posts around a post in the middle of the list', () => {
+    const result = postNeighbours(posts, middle.url)
+    expect(result.newer).toBe(newest)
+    expect(result.older).toBe(oldest)
+  })
+
+  it('returns only an older post for the first post in the list', () => {
+    const result = postNeighbours(posts, newest.url)
+    expect(result.older).toBe(middle)
+    expect(result.newer).toBeUndefined()
+  })
+
+  it('returns only a newer post for the last post in the list', () => {
+    const result = postNeighbours(posts, oldest.url)
+    expect(result.newer).toBe(middle)
+    expect(result.older).toBeUndefined()
+  })
+
+  it('returns neither neighbour for the only post in the list', () => {
+    const result = postNeighbours([middle], middle.url)
+    expect(result.newer).toBeUndefined()
+    expect(result.older).toBeUndefined()
+  })
+
+  it('returns neither neighbour for a url that is not in the list', () => {
+    const result = postNeighbours(posts, '/writing/unknown/')
+    expect(result.newer).toBeUndefined()
+    expect(result.older).toBeUndefined()
   })
 })
 

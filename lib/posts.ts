@@ -150,6 +150,17 @@ export function selectFeatured(posts: PostEntry[]): {
   return { featured, violations }
 }
 
+export function postNeighbours<T extends { url: string }>(
+  posts: T[],
+  url: string
+): { older?: T; newer?: T } {
+  const index = posts.findIndex((post) => post.url === url)
+  if (index === -1) {
+    return {}
+  }
+  return { newer: posts[index - 1], older: posts[index + 1] }
+}
+
 export function checkPosts(
   entries: PostEntry[],
   vocabulary: Vocabulary,
