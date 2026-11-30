@@ -90,7 +90,8 @@ describe('post page neighbour navigation at either end of the list', () => {
     expect(valid.error).toBeUndefined()
     const page = valid.results?.find((result) => result.url === url)
     expect(page).toBeDefined()
-    const afterArticle = mainOf(page?.content ?? '').split('</article>')[1] ?? ''
+    const afterArticle =
+      mainOf(page?.content ?? '').split('</article>')[1] ?? ''
     const nav = afterArticle.match(
       /<nav\b[^>]*aria-label="More writing"[^>]*>[\s\S]*?<\/nav>/
     )?.[0]
@@ -99,9 +100,7 @@ describe('post page neighbour navigation at either end of the list', () => {
   }
 
   it('shows only Older and Index at the end of the newest post', () => {
-    expect(
-      neighbourLinks('/writing/reading-the-incident-log/')
-    ).toEqual([
+    expect(neighbourLinks('/writing/reading-the-incident-log/')).toEqual([
       {
         href: '/writing/shipping-small-batches/',
         text: expect.stringMatching(/Older\s+Shipping Small Batches/)
@@ -111,9 +110,7 @@ describe('post page neighbour navigation at either end of the list', () => {
   })
 
   it('shows only Index and Newer at the end of the oldest post', () => {
-    expect(
-      neighbourLinks('/writing/measuring-what-matters/')
-    ).toEqual([
+    expect(neighbourLinks('/writing/measuring-what-matters/')).toEqual([
       { href: '/writing/', text: 'Index' },
       {
         href: '/writing/shipping-small-batches/',

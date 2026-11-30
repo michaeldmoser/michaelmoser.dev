@@ -3,8 +3,8 @@ import {
   checkPosts,
   draftPolicy,
   isCi,
-  postNeighbours,
   type PostEntry,
+  postNeighbours,
   type RunContext,
   selectFeatured,
   type Vocabulary
