@@ -16,11 +16,13 @@ export default class Home {
       <>
         <h1>Michael Moser</h1>
         <p>
-          I'm Michael Moser, a Staff Software Engineer in Montana. I work at
-          Uplisting, where I build [TODO Michael: what you build there, in a few
-          words], and the part I find most interesting is usually what happens
-          after something ships: whether a team can realistically run it,
-          support it and keep changing it.
+          I'm Michael Moser, a Staff Software Engineer in Montana. At Uplisting
+          my job is less about any one feature and more about how the whole
+          engineering team builds and ships: the architecture, the delivery
+          pipeline and, lately, the setup AI agents work in as much as the one
+          people work in. The part I find most interesting is usually what
+          happens after something ships: whether a team can realistically run
+          it, support it and keep changing it.
         </p>
         <p>This is where I write about building and running software.</p>
         <p class='social-links'>
