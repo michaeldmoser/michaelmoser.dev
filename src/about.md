@@ -6,9 +6,15 @@ permalink: /about/
 
 # About
 
-I'm a Staff Software Engineer, and I live and work in Montana. Right now that work is at Uplisting, which is part of AirDNA. [TODO Michael: a sentence on what Uplisting does and what you own there.]
+I'm a Staff Software Engineer, and I live and work in Montana. Right now that work is at Uplisting, which is part of AirDNA. Uplisting makes property-management software for short-term rental hosts. My job there is less about owning a feature and more about how the whole engineering team works: setting technical direction, untangling the architecture so changes stay cheap and safe, and making delivery something the team can trust. Lately a growing share of that work is for AI agents as well as people.
 
-I've been doing this for [TODO Michael: years in the industry]. [TODO Michael: a sentence or two on the path that got you here, if you want it on the page.]
+I've been building software since 2002. I started out freelancing, then spent five years as lead engineer at DataSync, building real-time data sync between business applications and hiring the team that built it. That's where I learned how much a team's habits shape what it can build. After that I ran my own consultancy, MDEV Software, for about twelve years. Along the way I was the founding engineer on a backcountry trip-planning app, and built a water-user management system for an irrigation ditch company (GIS and cadastral data included, which was more fun than it sounds). After a stint at Sparkfund I joined AirDNA at the end of 2023, and moved into a Staff role on Uplisting in 2026.
+
+## Working with agents
+
+Most of my experimenting right now is with a Software Factory, and a lot of how I'm trying to shape where the team goes next runs through it. "Factory" makes it sound like we know everything up front, and in software we never do. The idea is that agents pick up small, well-defined slices of work, plan them, build them test-first and open the merge request, while engineers stay in the loop where judgment matters: approving the plan and reviewing what comes out. When something gets through that shouldn't have, the fix isn't just the bug, it's the factory. None of it is mandated. It has to earn the team's trust, and we'll never get it perfect, but we can keep making it better.
+
+The other half is architecture. Agents (and new people, honestly) struggle with the same things: code spread across a handful of repos, tests nobody trusts, and boundaries you only find by breaking them. So a lot of my work is setting that direction: pulling our apps into one repo with one pipeline and one-button deploys, moving toward a modular monolith with boundaries you can actually see, and writing decisions down as ADRs so the reasoning outlives the conversation. The goal is patterns clear enough that an agent or a person can follow them without carrying the whole history in their head.
 
 ## How I work
 
@@ -25,10 +31,7 @@ I'd rather be honest about what we don't know than sound certain. "We don't know
 - Software that can be maintained by the people who actually have to maintain it, not just the person who wrote it.
 - Tradeoffs said out loud. Most decisions are a choice between two imperfect options, and it helps to say which imperfections we picked (and why).
 - Explaining why something matters, not just what happened.
-- [TODO Michael: anything outside of work you want on the page.]
 
 ## This site
 
-This is where I write about building and running software. Some of it will come out of work at Uplisting, and some of it out of figuring things out the slow way. [TODO Michael: the topics you expect to write about most.]
-
-The site has a couple of rules of its own. Once a URL is published it doesn't change, and if something ever has to move, the old link redirects. Links people saved should keep working... that's sort of the whole point of a link.
+This is where I write about building and running software: testing and CI, working alongside AI agents, keeping a growing codebase changeable, and the operational side of things that rarely makes it into the design doc. Some of it comes out of work at Uplisting, and some of it out of figuring things out the slow way.
