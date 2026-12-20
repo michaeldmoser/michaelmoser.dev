@@ -13,114 +13,62 @@ work:
     location: Remote
     description: >-
       Uplisting is AirDNA's property-management software for short-term rental
-      hosts. Moved to Staff when we hired an engineering manager, to focus on
-      technical direction across the engineering organization.
+      hosts. Technical direction across the engineering organization.
     highlights:
       - >-
-        Designed the modular-monolith architecture engineers are now moving our
-        legacy monolith into, and leading the consolidation of our apps into a
-        monorepo with one pipeline and stack-wide end-to-end tests.
+        Designed the modular-monolith architecture the team is moving into, and
+        finished the Heroku-to-AWS migration.
       - >-
-        Finished the Heroku-to-AWS migration with no Redis downtime and one
-        short database maintenance window, then moved the team from GitHub to
-        GitLab.
-      - >-
-        Built an agentic delivery workflow on Claude Code: isolated agents write
-        tests, then code, under engineer review. Most engineers use parts of
-        it; our PM, designer and a support engineer ship features through it.
-      - >-
-        Ran company-wide Lunch and Learns throughout my time at AirDNA; one on
-        structured agent interviews was adopted by engineers on Uplisting and
-        AirDNA teams.
+        Built an agentic delivery workflow on Claude Code that engineers and
+        non-engineers now ship through.
   - name: Uplisting (AirDNA)
     position: Senior Fullstack Engineer
     startDate: "2024-07"
     endDate: "2026-03"
     location: Remote
-    description: >-
-      Led the Uplisting engineering team and its support engineers, with
-      direct reports.
+    description: Led the engineering and support team, with direct reports.
     highlights:
       - >-
-        Led single sign-on across AirDNA and Uplisting, a cross-team effort
-        spanning both organizations: migrated every Uplisting user to the
-        shared identity platform with no downtime and no forced password
-        resets, delivered on deadline, and laid the groundwork for listing sync
-        and cross-selling between the products.
+        Led single sign-on across AirDNA and Uplisting, with no downtime and no
+        forced password resets.
       - >-
-        Moved the web frontends to AWS as the first stage of a larger migration
-        from Heroku to AWS, and investigated and planned the rest: database
-        replication trials and the cutover for customers' custom booking
-        domains.
-      - >-
-        Hired a support engineer who cleared a lagging technical-support
-        backlog within six weeks, taking support work off the software
-        engineers.
-      - >-
-        Introduced coding agents to the team in late 2025; by the time I moved
-        to Staff, most engineers were using them daily.
+        Introduced coding agents to the team; most engineers used them daily
+        within four months.
   - name: Uplisting (AirDNA)
     position: Senior Fullstack Engineer
     startDate: "2023-12"
     endDate: "2024-06"
     location: Remote
     description: >-
-      Senior engineer on Uplisting's backend and its integration with AirDNA;
-      moved from AirDNA to the Uplisting team a couple of months in.
+      Joined AirDNA and moved to the Uplisting team a couple of months in.
     highlights:
-      - >-
-        Mapped Uplisting's architecture and sign-in flow, and wrote the plan to
-        move sign-in onto AirDNA's shared identity platform, which became the
-        cross-team single sign-on project.
-      - >-
-        Migrated Uplisting's data layer from Hanami repositories to ROM, which
-        unblocked the upgrade from Ruby 2 to Ruby 3.
+      - Wrote the plan that became the cross-team single sign-on project.
   - name: Sparkfund
     position: Senior Software Engineer
     startDate: "2022-07"
     endDate: "2023-02"
     location: Remote
     description: >-
-      Hired as the senior frontend engineer on a deal-processing platform, with
-      some backend work alongside. The role ended when Sparkfund laid off its
-      entire engineering organization to focus on its core business.
+      Senior frontend engineer on a deal-processing platform, until Sparkfund
+      laid off its engineering organization.
     highlights:
       - >-
-        Modernized the React frontend, moving its tooling and tests to Vite,
-        Vitest and React Testing Library.
-      - >-
-        Established the team's frontend testing practice, TDD with React
-        Testing Library and Cypress end-to-end tests, and coached junior
-        engineers through review and pairing to work that way.
-      - >-
-        Cut deploys of a one-instance-per-customer platform from several hours
-        of manual, one-by-one releases to 30 to 45 minutes on CircleCI, giving
-        engineers that time back for product work.
+        Established the team's frontend testing practice and cut deploys from
+        several hours to under 45 minutes.
   - name: MDEV Software, LLC
     position: Independent Software Engineer
     startDate: "2010-08"
     endDate: "2022-07"
     location: Montana
     description: >-
-      Own consultancy, usually on one long-term contract at a time: engineering
-      for software services firms building CRM systems, plus smaller projects
-      of my own.
+      Own consultancy, mostly long-term contract engineering on CRM systems.
     highlights:
       - >-
-        Kept building DataSync's CRM product as a contract engineer, followed
-        the work when that business was sold, and built a SugarCRM-backed
-        mobile app there that gave field reps customer data on the road.
+        Built a water-user management system for an irrigation ditch company,
+        with ETL over state GIS and cadastral data.
       - >-
-        Recruited by another firm for my SugarCRM expertise to build a
-        call-center CRM for a health insurance provider.
-      - >-
-        Designed and built a water-user management system for an irrigation
-        ditch company (React, Django, PostgreSQL), including ETL over state GIS
-        and cadastral data.
-      - >-
-        Founding engineer on MVA Software (2011 to 2013), a venture building a
-        backcountry trip-planning app; designed its stateless, horizontally
-        scaling backend on Python, Tornado, Riak and RabbitMQ.
+        Founding engineer on MVA Software, a backcountry trip-planning venture
+        (2011 to 2013).
   - name: DataSync
     position: Lead Software Engineer
     startDate: "2005-06"
@@ -130,13 +78,8 @@ work:
       Lead engineer on real-time data sync between business applications.
     highlights:
       - >-
-        Designed and built a real-time, bidirectional sync system between
-        business applications on an event-driven architecture (PHP, Python,
-        RabbitMQ).
-      - Hired and led the team of five engineers that built it.
-      - >-
-        Introduced test-driven development and continuous integration,
-        shaping the habits the team built on.
+        Designed the sync system, then hired and led the team of five that
+        built it, test-first from the start.
 
 skills:
   - name: Languages
