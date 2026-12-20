@@ -266,7 +266,7 @@ describe('atom feed with posts', () => {
     expect(xml).not.toBe('')
     expect(XMLValidator.validate(xml)).toBe(true)
     expect(feed['@_xmlns']).toBe('http://www.w3.org/2005/Atom')
-    expect(feed.id).toBe('https://michaelmoser.dev/feed.xml')
+    expect(feed.id).toBe('https://michaelmoser.engineer/feed.xml')
     expect(feed.title).toBe('Michael Moser — Writing')
     expect(feed.author.name).toBe('Michael Moser')
     expect(xml).not.toContain('<email')
@@ -275,9 +275,9 @@ describe('atom feed with posts', () => {
     )
 
     const urls = [
-      'https://michaelmoser.dev/writing/reading-the-incident-log/',
-      'https://michaelmoser.dev/writing/shipping-small-batches/',
-      'https://michaelmoser.dev/writing/measuring-what-matters/'
+      'https://michaelmoser.engineer/writing/reading-the-incident-log/',
+      'https://michaelmoser.engineer/writing/shipping-small-batches/',
+      'https://michaelmoser.engineer/writing/measuring-what-matters/'
     ]
     expect(entries.map((entry) => entry.id)).toEqual(urls)
     expect(entries.map((entry) => entry.title)).toEqual([
@@ -306,16 +306,16 @@ describe('atom feed with posts', () => {
       return { type: content?.['@_type'], html: content?.['#text'] ?? '' }
     }
     const incident = contentOf(
-      'https://michaelmoser.dev/writing/reading-the-incident-log/'
+      'https://michaelmoser.engineer/writing/reading-the-incident-log/'
     )
     expect(incident.type).toBe('html')
     expect(incident.html).toMatch(
-      /<a href="https:\/\/michaelmoser\.dev\/writing\/shipping-small-batches\/">the earlier post<\/a>/
+      /<a href="https:\/\/michaelmoser\.engineer\/writing\/shipping-small-batches\/">the earlier post<\/a>/
     )
     expect(incident.html).not.toMatch(/href="\/writing\//)
 
     const shipping = contentOf(
-      'https://michaelmoser.dev/writing/shipping-small-batches/'
+      'https://michaelmoser.engineer/writing/shipping-small-batches/'
     )
     expect(shipping.html).toContain('<strong>reduce risk</strong>')
     expect(shipping.html).toMatch(/<h2[^>]*>Why small batches<\/h2>/)
@@ -575,10 +575,12 @@ describe('drafts under the dev server', () => {
     const entries: Record<string, unknown>[] = [feed?.entry ?? []].flat()
     const draftEntry = entries.find(
       (entry) =>
-        entry.id === 'https://michaelmoser.dev/writing/unfinished-thoughts/'
+        entry.id ===
+        'https://michaelmoser.engineer/writing/unfinished-thoughts/'
     )
     const publishedEntry = entries.find(
-      (entry) => entry.id === 'https://michaelmoser.dev/writing/published-post/'
+      (entry) =>
+        entry.id === 'https://michaelmoser.engineer/writing/published-post/'
     )
 
     expect(draftEntry).toBeDefined()

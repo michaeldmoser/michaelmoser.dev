@@ -78,7 +78,7 @@ describe('check-site runner', () => {
     )
     await writeFile(
       join(dir, 'contact.txt'),
-      'Write to reachoutto@michaelmoser.dev\n'
+      'Write to reachoutto@michaelmoser.engineer\n'
     )
 
     const result = runChecker(dir)

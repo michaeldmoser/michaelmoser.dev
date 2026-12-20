@@ -65,7 +65,7 @@ describe('feed entry for a post with a mermaid diagram', () => {
     )
     const entry = entries.find(
       (candidate) =>
-        candidate.id === 'https://michaelmoser.dev/writing/flowchart/'
+        candidate.id === 'https://michaelmoser.engineer/writing/flowchart/'
     )
     const content = entry?.content['#text'] ?? ''
 
@@ -75,7 +75,7 @@ describe('feed entry for a post with a mermaid diagram', () => {
     const img = imgs[0] ?? ''
     const src = img.match(/\ssrc="([^"]+)"/)?.[1] ?? ''
     expect(src).toMatch(
-      /^https:\/\/michaelmoser\.dev\/writing\/flowchart\/diagram-[0-9a-f]{8}\.svg$/
+      /^https:\/\/michaelmoser\.engineer\/writing\/flowchart\/diagram-[0-9a-f]{8}\.svg$/
     )
     expect(img).toContain(
       'alt="Request flow. A request goes from the client to the server and back."'

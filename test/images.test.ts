@@ -150,7 +150,7 @@ describe('svg diagrams', () => {
 
 describe('feed and share images', () => {
   const sourceDir = join(import.meta.dirname, 'fixtures', 'images', 'gallery')
-  const origin = 'https://michaelmoser.dev'
+  const origin = 'https://michaelmoser.engineer'
   let outputDir = ''
 
   beforeAll(async () => {
@@ -177,7 +177,7 @@ describe('feed and share images', () => {
   it('points the feed image at an original file present in the output', () => {
     const urls = [
       ...feedContent().matchAll(
-        /https:\/\/michaelmoser\.dev(\/writing\/gallery\/[^"'\s<>]+\.png)/g
+        /https:\/\/michaelmoser\.engineer(\/writing\/gallery\/[^"'\s<>]+\.png)/g
       )
     ].map((match) => match[1])
 

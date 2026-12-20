@@ -62,14 +62,14 @@ describe('search and share metadata', () => {
       expect(head).not.toBe('')
       expect(titleOf(head)).toBeTruthy()
       expect(metaContent(head, 'name', 'description')).toBeTruthy()
-      expect(canonicalOf(head)).toBe(`https://michaelmoser.dev${url}`)
+      expect(canonicalOf(head)).toBe(`https://michaelmoser.engineer${url}`)
       expect(metaContent(head, 'property', 'og:title')).toBeTruthy()
       expect(metaContent(head, 'property', 'og:description')).toBeTruthy()
       expect(metaContent(head, 'property', 'og:url')).toBe(
-        `https://michaelmoser.dev${url}`
+        `https://michaelmoser.engineer${url}`
       )
       expect(metaContent(head, 'property', 'og:image')).toMatch(
-        /^https:\/\/michaelmoser\.dev\/\S+/
+        /^https:\/\/michaelmoser\.engineer\/\S+/
       )
       expect(metaContent(head, 'property', 'og:type')).toBeTruthy()
       expect(metaContent(head, 'property', 'og:site_name')).toBeTruthy()
@@ -126,14 +126,14 @@ describe('noindex', () => {
     expect(robotsOf(head)).toBe('noindex')
     expect(titleOf(head)).toBeTruthy()
     expect(metaContent(head, 'name', 'description')).toBeTruthy()
-    expect(canonicalOf(head)).toMatch(/^https:\/\/michaelmoser\.dev\/\S*$/)
+    expect(canonicalOf(head)).toMatch(/^https:\/\/michaelmoser\.engineer\/\S*$/)
     expect(metaContent(head, 'property', 'og:title')).toBeTruthy()
     expect(metaContent(head, 'property', 'og:description')).toBeTruthy()
     expect(metaContent(head, 'property', 'og:url')).toMatch(
-      /^https:\/\/michaelmoser\.dev\/\S*$/
+      /^https:\/\/michaelmoser\.engineer\/\S*$/
     )
     expect(metaContent(head, 'property', 'og:image')).toMatch(
-      /^https:\/\/michaelmoser\.dev\/\S+/
+      /^https:\/\/michaelmoser\.engineer\/\S+/
     )
     expect(metaContent(head, 'property', 'og:type')).toBe('website')
     expect(metaContent(head, 'property', 'og:site_name')).toBeTruthy()
@@ -198,13 +198,13 @@ describe('BlogPosting structured data', () => {
       )
       expect(Date.parse(posting.datePublished)).toBe(Date.parse(date))
       expect(posting.url).toBe(canonicalOf(head))
-      expect(posting.url).toBe(`https://michaelmoser.dev${url}`)
+      expect(posting.url).toBe(`https://michaelmoser.engineer${url}`)
       expect(posting.image).toBe(metaContent(head, 'property', 'og:image'))
       expect(posting.description).toBe(description)
       expect(posting.author).toMatchObject({
         '@type': 'Person',
         name: 'Michael Moser',
-        url: 'https://michaelmoser.dev'
+        url: 'https://michaelmoser.engineer'
       })
       expect(posting.mainEntityOfPage).toBeTruthy()
     }
@@ -257,7 +257,7 @@ describe('Person structured data', () => {
       expect(persons[0]).toMatchObject({
         name: 'Michael Moser',
         jobTitle: 'Staff Software Engineer',
-        url: 'https://michaelmoser.dev',
+        url: 'https://michaelmoser.engineer',
         sameAs: [
           'https://www.linkedin.com/in/michaeldmoser/',
           'https://github.com/michaeldmoser'
@@ -328,7 +328,7 @@ describe('generated share card', () => {
       expect(png.readUInt32BE(20)).toBe(630)
       expect(
         metaContent(headOf(`/writing/${slug}/`), 'property', 'og:image')
-      ).toBe(`https://michaelmoser.dev/writing/${slug}/og.png`)
+      ).toBe(`https://michaelmoser.engineer/writing/${slug}/og.png`)
     }
   )
 })
@@ -354,7 +354,7 @@ describe('default site share card', () => {
 
       expect(head).not.toBe('')
       expect(metaContent(head, 'property', 'og:image')).toBe(
-        'https://michaelmoser.dev/og.png'
+        'https://michaelmoser.engineer/og.png'
       )
     }
   )
@@ -372,7 +372,8 @@ describe('default site share card', () => {
 
 describe('author-supplied share image', () => {
   const url = '/writing/diagram-post/'
-  const imageUrl = 'https://michaelmoser.dev/writing/diagram-post/diagram.png'
+  const imageUrl =
+    'https://michaelmoser.engineer/writing/diagram-post/diagram.png'
 
   it('points og:image and BlogPosting.image at the post image, copies it byte for byte and generates no og.png', () => {
     expect(seo.error).toBeUndefined()
@@ -463,14 +464,14 @@ describe('sitemap', () => {
     )
     expect(locs).toEqual(
       expect.arrayContaining([
-        'https://michaelmoser.dev/',
-        'https://michaelmoser.dev/writing/',
-        'https://michaelmoser.dev/writing/tags/testing/',
-        'https://michaelmoser.dev/writing/first-post/',
-        'https://michaelmoser.dev/writing/second-post/',
-        'https://michaelmoser.dev/writing/hostile-post/',
-        'https://michaelmoser.dev/writing/long-title-post/',
-        'https://michaelmoser.dev/writing/diagram-post/'
+        'https://michaelmoser.engineer/',
+        'https://michaelmoser.engineer/writing/',
+        'https://michaelmoser.engineer/writing/tags/testing/',
+        'https://michaelmoser.engineer/writing/first-post/',
+        'https://michaelmoser.engineer/writing/second-post/',
+        'https://michaelmoser.engineer/writing/hostile-post/',
+        'https://michaelmoser.engineer/writing/long-title-post/',
+        'https://michaelmoser.engineer/writing/diagram-post/'
       ])
     )
     expect(new Set(locs).size).toBe(locs.length)
@@ -484,7 +485,7 @@ describe('sitemap', () => {
     expect(seo.error).toBeUndefined()
     const { entries } = parsedSitemap(seo.results)
     const entry = entries.find(
-      (candidate) => candidate.loc === `https://michaelmoser.dev${url}`
+      (candidate) => candidate.loc === `https://michaelmoser.engineer${url}`
     )
 
     expect(entry).toBeDefined()
@@ -500,7 +501,7 @@ describe('sitemap', () => {
 
     expect(locs.length).toBeGreaterThan(0)
     for (const loc of locs) {
-      expect(loc).toMatch(/^https:\/\/michaelmoser\.dev\/(\S*\/)?$/)
+      expect(loc).toMatch(/^https:\/\/michaelmoser\.engineer\/(\S*\/)?$/)
     }
     for (const excluded of [
       '404',
@@ -524,7 +525,9 @@ describe('robots.txt', () => {
     expect(text).not.toBe('')
     expect(lines).toContain('User-agent: *')
     expect(lines).toContain('Allow: /')
-    expect(lines).toContain('Sitemap: https://michaelmoser.dev/sitemap.xml')
+    expect(lines).toContain(
+      'Sitemap: https://michaelmoser.engineer/sitemap.xml'
+    )
     expect(lines.filter((line) => /^disallow:\s*\S/i.test(line))).toEqual([])
   })
 })
@@ -540,7 +543,9 @@ describe('sitemap in a production build with a draft', () => {
     expect(plain.error).toBeUndefined()
     const { xml, locs } = parsedSitemap(plain.results)
 
-    expect(locs).toContain('https://michaelmoser.dev/writing/published-post/')
+    expect(locs).toContain(
+      'https://michaelmoser.engineer/writing/published-post/'
+    )
     expect(xml).not.toContain('unfinished-thoughts')
   })
 })

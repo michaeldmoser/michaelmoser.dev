@@ -310,7 +310,7 @@ describe('atom feed with no posts', () => {
       parseTagValue: false
     }).parse(xml)
     expect(feed['@_xmlns']).toBe('http://www.w3.org/2005/Atom')
-    expect(feed.id).toBe('https://michaelmoser.dev/feed.xml')
+    expect(feed.id).toBe('https://michaelmoser.engineer/feed.xml')
     expect(feed.title).toBe('Michael Moser — Writing')
     expect(feed.author.name).toBe('Michael Moser')
     expect(feed.author.email).toBeUndefined()

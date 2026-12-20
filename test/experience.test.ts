@@ -157,10 +157,10 @@ describe('experience page print URLs', () => {
     )
     expect(linked).toHaveLength(1)
     expect(linked[0]).toContain(
-      'data-print-url="https://michaelmoser.dev/writing/rebuilding-sync/"'
+      'data-print-url="https://michaelmoser.engineer/writing/rebuilding-sync/"'
     )
     expect(main).not.toMatch(
-      /data-print-url="(?!https:\/\/michaelmoser\.dev\/writing\/rebuilding-sync\/")/
+      /data-print-url="(?!https:\/\/michaelmoser\.engineer\/writing\/rebuilding-sync\/")/
     )
     expect(main.match(/data-print-url=/g)).toHaveLength(1)
   })
