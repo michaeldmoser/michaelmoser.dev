@@ -17,32 +17,21 @@ work:
       technical direction across the engineering organization.
     highlights:
       - >-
-        Designed the modular-monolith architecture replacing our legacy
-        monolith, set out in a series of ADRs, and engineers are now moving
-        code into it: one app to deploy, with modules people and agents can
-        reason about on their own.
+        Designed the modular-monolith architecture engineers are now moving our
+        legacy monolith into, and leading the consolidation of our apps into a
+        monorepo with one pipeline and stack-wide end-to-end tests.
       - >-
-        Finished the Heroku-to-AWS migration I started as team lead, planned
-        for minimal downtime because hosts rely on their booking software: no
-        downtime for Redis and one short maintenance window for the main
-        database. Off Heroku ahead of deadline, then moved the team from GitHub
-        to GitLab as the final step.
+        Finished the Heroku-to-AWS migration with no Redis downtime and one
+        short database maintenance window, then moved the team from GitHub to
+        GitLab.
       - >-
-        Leading the consolidation of our apps into a monorepo with a single
-        pipeline and one-button deploys; apps already moved ship cross-app
-        changes as one merge request, with end-to-end tests running across
-        them.
+        Built an agentic delivery workflow on Claude Code: isolated agents write
+        tests, then code, under engineer review. Most engineers use parts of
+        it; our PM, designer and a support engineer ship features through it.
       - >-
-        Built an agentic delivery workflow on Claude Code: isolated agents
-        write the tests, then the code, and engineers approve each plan and
-        review the result. A few engineers use it end to end, most use parts of
-        it, and our product manager, designer and a support engineer now ship
-        features, UI tweaks and admin tools through it.
-      - >-
-        Ran company-wide Lunch and Learns throughout my time at AirDNA; the
-        most recent, on structured interviews that align agents and people
-        before any code is written, led software and data engineers on both
-        Uplisting and AirDNA teams to adopt versions of the approach.
+        Ran company-wide Lunch and Learns throughout my time at AirDNA; one on
+        structured agent interviews was adopted by engineers on Uplisting and
+        AirDNA teams.
   - name: Uplisting (AirDNA)
     position: Senior Fullstack Engineer
     startDate: "2024-07"
