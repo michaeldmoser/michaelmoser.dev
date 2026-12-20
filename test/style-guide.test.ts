@@ -11,6 +11,13 @@ import {
 } from '../lib/stylesheet.ts'
 import { buildScenario } from './scenario.ts'
 
+const siteUrl: string = JSON.parse(
+  readFileSync(
+    fileURLToPath(new URL('../src/_data/site.json', import.meta.url)),
+    'utf8'
+  )
+).url
+
 describe('style guide is absent from the production build', () => {
   it('emits no style-guide page, sitemap entry or output file', async () => {
     const { results, error } = await buildScenario('valid')
@@ -297,7 +304,8 @@ describe('style guide pages pass the site check under serve', () => {
       privateTermsPath: fileURLToPath(
         new URL('./fixtures/no-such-private-terms.txt', import.meta.url)
       ),
-      contactEmail: 'reachoutto@michaelmoser.dev'
+      contactEmail: 'reachoutto@michaelmoser.dev',
+      siteUrl
     })
 
     const offending = errors
@@ -479,7 +487,8 @@ describe('production build favicon and fonts', () => {
       privateTermsPath: fileURLToPath(
         new URL('./fixtures/no-such-private-terms.txt', import.meta.url)
       ),
-      contactEmail: 'reachoutto@michaelmoser.dev'
+      contactEmail: 'reachoutto@michaelmoser.dev',
+      siteUrl
     })
     expect(result.errors).toEqual([])
   }, 60_000)

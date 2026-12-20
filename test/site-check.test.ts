@@ -13,7 +13,8 @@ const options = {
   privateTermsPath: fileURLToPath(
     new URL('./fixtures/no-such-private-terms.txt', import.meta.url)
   ),
-  contactEmail: 'reachoutto@michaelmoser.dev'
+  contactEmail: 'reachoutto@michaelmoser.dev',
+  siteUrl: 'https://michaelmoser.engineer'
 }
 
 describe('checkSite dev-only style guide gate', () => {
@@ -85,6 +86,26 @@ describe('checkSite font limits', () => {
       expect(fontErrors[0].message).toMatch(problem)
     }
   )
+
+  it('reports no font error for a font url absolute on the configured site origin', async () => {
+    const result = await checkSite(
+      outputDir('font-limits-same-origin'),
+      options
+    )
+
+    expect(result.errors).toEqual([])
+  })
+
+  it('reports a font error for a font url absolute on a different origin than the configured site', async () => {
+    const result = await checkSite(
+      outputDir('font-limits-previous-origin'),
+      options
+    )
+    const fontErrors = result.errors.filter((e) => /font/i.test(e.message))
+
+    expect(fontErrors).toHaveLength(1)
+    expect(fontErrors[0].message).toMatch(/michaelmoser\.dev/i)
+  })
 
   it('reports no errors for one self-hosted family with two weights', async () => {
     const result = await checkSite(outputDir('font-limits-ok'), options)
@@ -167,6 +188,9 @@ describe('checkSite', () => {
     const result = await checkSite(outputDir('broken-links'), options)
 
     expect(result.errors).toHaveLength(3)
+    expect(
+      result.errors.some((e) => e.message.includes('missing-other-origin'))
+    ).toBe(false)
     expect(result.errors).toEqual(
       expect.arrayContaining([
         {

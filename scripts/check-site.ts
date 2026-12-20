@@ -8,7 +8,8 @@ const site = JSON.parse(await readFile('src/_data/site.json', 'utf8'))
 const { errors, warnings } = await checkSite(dir, {
   env: process.env,
   privateTermsPath: resolve('.private-terms'),
-  contactEmail: site.contactEmail
+  contactEmail: site.contactEmail,
+  siteUrl: site.url
 })
 
 for (const { file, message } of errors) {

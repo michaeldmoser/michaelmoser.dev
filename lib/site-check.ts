@@ -11,6 +11,7 @@ export type SiteCheckOptions = {
   env: Record<string, string | undefined>
   privateTermsPath: string
   contactEmail: string
+  siteUrl: string
 }
 
 async function fileExists(path: string): Promise<boolean> {
@@ -21,8 +22,6 @@ async function fileExists(path: string): Promise<boolean> {
     return false
   }
 }
-
-const SITE_ORIGIN = 'https://michaelmoser.dev'
 
 async function listFiles(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true })
@@ -68,14 +67,18 @@ function references(html: string): string[] {
   )
 }
 
-function internalPath(href: string, page: string): string | null {
+function internalPath(
+  href: string,
+  page: string,
+  origin: string
+): string | null {
   let url: URL
   try {
-    url = new URL(href, `${SITE_ORIGIN}/${page}`)
+    url = new URL(href, `${origin}/${page}`)
   } catch {
     return null
   }
-  if (url.origin !== SITE_ORIGIN) {
+  if (url.origin !== origin) {
     return null
   }
   try {
@@ -99,11 +102,12 @@ function targetExists(path: string, files: Set<string>): boolean {
 function missingReferenceProblems(
   page: string,
   html: string,
-  files: Set<string>
+  files: Set<string>,
+  origin: string
 ): Problem[] {
   return references(html)
     .filter((reference) => {
-      const path = internalPath(reference, page)
+      const path = internalPath(reference, page, origin)
       return path !== null && !targetExists(path, files)
     })
     .map((reference) => ({
@@ -268,11 +272,11 @@ function fontFaceUrls(block: string): string[] {
   ].map((match) => match[1] ?? match[2] ?? match[3])
 }
 
-function declaredWoff2Paths(css: string): string[] {
+function declaredWoff2Paths(css: string, origin: string): string[] {
   return fontFaceBlocks(css).flatMap((block) =>
     fontFaceUrls(block)
       .filter((url) => /\.woff2(?:[?#].*)?$/i.test(url))
-      .map((url) => internalPath(url, SITE_CSS_PATH))
+      .map((url) => internalPath(url, SITE_CSS_PATH, origin))
       .filter((path): path is string => path !== null)
   )
 }
@@ -287,14 +291,14 @@ function fontFaceDescriptor(block: string, name: string): string | null {
     : null
 }
 
-function foreignFontHosts(css: string): string[] {
+function foreignFontHosts(css: string, origin: string): string[] {
   const hosts = fontFaceBlocks(css)
     .flatMap(fontFaceUrls)
     .flatMap((url) => {
       try {
-        const parsed = new URL(url, `${SITE_ORIGIN}/${SITE_CSS_PATH}`)
+        const parsed = new URL(url, `${origin}/${SITE_CSS_PATH}`)
         const external =
-          /^https?:$/.test(parsed.protocol) && parsed.origin !== SITE_ORIGIN
+          /^https?:$/.test(parsed.protocol) && parsed.origin !== origin
         return external ? [parsed.host] : []
       } catch {
         return []
@@ -303,7 +307,7 @@ function foreignFontHosts(css: string): string[] {
   return [...new Set(hosts)]
 }
 
-function fontLimitProblems(css: string): Problem[] {
+function fontLimitProblems(css: string, origin: string): Problem[] {
   const blocks = fontFaceBlocks(css)
   const distinct = (name: string) => [
     ...new Set(
@@ -321,14 +325,18 @@ function fontLimitProblems(css: string): Problem[] {
     ...(weights.length > 2
       ? [`font weights limited to two, found ${weights.join(', ')}`]
       : []),
-    ...foreignFontHosts(css).map(
+    ...foreignFontHosts(css, origin).map(
       (host) => `font files must be self-hosted, found ${host}`
     )
   ]
   return messages.map((message) => ({ file: SITE_CSS_PATH, message }))
 }
 
-function preloadedFontPaths(page: string, html: string): Set<string> {
+function preloadedFontPaths(
+  page: string,
+  html: string,
+  origin: string
+): Set<string> {
   const paths = [...html.matchAll(/<link\s[^>]*>/gi)]
     .map((match) => match[0])
     .filter(
@@ -340,18 +348,19 @@ function preloadedFontPaths(page: string, html: string): Set<string> {
     )
     .map((tag) => attributeValue(tag, 'href'))
     .filter((href): href is string => href !== null)
-    .map((href) => internalPath(href, page))
+    .map((href) => internalPath(href, page, origin))
     .filter((path): path is string => path !== null)
   return new Set(paths)
 }
 
 function fontPreloadProblems(
   pages: { file: string; html: string }[],
-  css: string
+  css: string,
+  origin: string
 ): Problem[] {
-  const fonts = declaredWoff2Paths(css)
+  const fonts = declaredWoff2Paths(css, origin)
   return pages.flatMap(({ file, html }) => {
-    const preloaded = preloadedFontPaths(file, html)
+    const preloaded = preloadedFontPaths(file, html, origin)
     return fonts
       .filter((font) => !preloaded.has(font))
       .map((font) => ({
@@ -398,20 +407,21 @@ export async function checkSite(
   const paths = await listFiles(dir)
   const files = new Set(paths)
   errors.push(...devOnlyProblems(paths))
+  const origin = new URL(options.siteUrl).origin
   const validator = await createValidator()
   const pages: { file: string; html: string }[] = []
   for (const page of paths.filter((path) => path.endsWith('.html'))) {
     const html = await readFile(join(dir, page), 'utf8')
     pages.push({ file: page, html })
-    errors.push(...missingReferenceProblems(page, html, files))
+    errors.push(...missingReferenceProblems(page, html, files, origin))
     errors.push(...(await invalidHtmlProblems(validator, page, html)))
   }
   errors.push(...faviconProblems(pages, files.has('favicon.svg')))
   if (files.has(SITE_CSS_PATH)) {
     const css = await readFile(join(dir, SITE_CSS_PATH), 'utf8')
     errors.push(...classProblems(pages, css))
-    errors.push(...fontPreloadProblems(pages, css))
-    errors.push(...fontLimitProblems(css))
+    errors.push(...fontPreloadProblems(pages, css, origin))
+    errors.push(...fontLimitProblems(css, origin))
   }
   const terms = await loadTerms(options)
   errors.push(
