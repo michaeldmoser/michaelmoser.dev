@@ -374,7 +374,8 @@ export default function (eleventyConfig: UserConfig) {
   eleventyConfig.addPassthroughCopy({
     'src/assets/favicon.svg': 'favicon.svg',
     'src/assets/apple-touch-icon.png': 'apple-touch-icon.png',
-    'src/assets/fonts': 'assets/fonts'
+    'src/assets/fonts': 'assets/fonts',
+    'src/_redirects': '_redirects'
   })
   eleventyConfig.addWatchTarget('src/_includes/css/site.css')
   eleventyConfig.addTemplateFormats('11ty.tsx')
