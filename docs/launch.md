@@ -7,15 +7,15 @@ for the launch posts.
 ## Checklist
 
 - [ ] Home and About copy reviewed.
-- [ ] About carries the career as prose (PER-24); the Experience page is retired (PER-25) and
+- [x] About carries the career as prose (PER-24); the Experience page is retired (PER-25) and
       `/experience/` 301s to `/about/`.
 - [x] A test email to `reachoutto@michaelmoser.engineer` arrived (verified in PER-26).
-- [ ] The `PRIVATE_TERMS` build secret is set. Proof: `cf builds list` shows it on the Workers
+- [x] The `PRIVATE_TERMS` build secret is set. Proof: `cf builds list` shows it on the Workers
       Builds trigger, and the landing build passed the private-terms gate.
 - [ ] LinkedIn Post Inspector check passed, or noted as skipped while there are no posts.
 - [ ] Cloudflare Web Analytics automatic setup is enabled for `michaelmoser.engineer`, and page
       views appear in the dashboard.
-- [ ] A visible change was pushed to `main`; after Workers Builds finished, `npm run smoke`
+- [x] A visible change was pushed to `main`; after Workers Builds finished, `npm run smoke`
       passed and the change was live on `https://michaelmoser.engineer`.
 
 ## Smoke check
