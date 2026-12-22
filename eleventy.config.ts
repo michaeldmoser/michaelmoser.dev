@@ -31,7 +31,6 @@ import {
   selectFeatured,
   type Vocabulary
 } from './lib/posts.ts'
-import { checkResume } from './lib/resume.ts'
 import { tsxExtension } from './lib/tsx.ts'
 import { compileSiteCss } from './src/_includes/site-css.ts'
 
@@ -121,23 +120,6 @@ function tagPages(collectionApi: CollectionApi) {
         .map(listedPost)
     }))
     .filter((page) => page.posts.length > 0)
-}
-
-function shapedResume(collectionApi: CollectionApi) {
-  const data = collectionApi.getAll()[0]?.data
-  const postSlugs = new Set(
-    orderedPosts(collectionApi).map(
-      (post) => post.url.split('/').filter(Boolean).pop() as string
-    )
-  )
-  const { resume, violations } = checkResume(data?.resume, {
-    postSlugs,
-    siteUrl: (data?.site as { url: string } | undefined)?.url ?? ''
-  })
-  if (violations.length > 0) {
-    throw new Error(`Invalid resume:\n${violations.join('\n')}`)
-  }
-  return resume
 }
 
 const highlightedLanguages = new Set([
@@ -373,7 +355,6 @@ export default function (eleventyConfig: UserConfig) {
   )
   eleventyConfig.addDataExtension('yaml', (contents: string) => load(contents))
   eleventyConfig.addCollection('posts', orderedPosts)
-  eleventyConfig.addCollection('resume', shapedResume)
   eleventyConfig.addCollection('featuredPosts', featuredPosts)
   eleventyConfig.addCollection('tagPages', tagPages)
   eleventyConfig.addGlobalData(

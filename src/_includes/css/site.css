@@ -545,13 +545,11 @@
   }
 
   .prose h2::before,
-  .prose h3::before,
-  .resume-role > h2::before {
+  .prose h3::before {
     color: var(--color-accent);
   }
 
-  .prose h2::before,
-  .resume-role > h2::before {
+  .prose h2::before {
     content: "## " / "";
   }
 
@@ -832,34 +830,9 @@
     display: none;
   }
 
-  .resume-role {
-    padding-block: var(--line-1);
-  }
-
-  .resume-role > h2 {
-    margin-block: 0 var(--space-1);
-  }
-
-  .resume-meta {
-    margin: 0;
-    color: var(--color-muted);
-  }
-
-  .resume-skills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
-    padding: 0;
-    list-style: none;
-  }
-
   @media print {
     .no-print {
       display: none;
-    }
-
-    .resume-role {
-      break-inside: avoid;
     }
 
     .site-header {
