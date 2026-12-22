@@ -9,7 +9,7 @@ for the launch posts.
 - [ ] Home and About copy reviewed.
 - [ ] About carries the career as prose (PER-24); the Experience page is retired (PER-25) and
       `/experience/` 301s to `/about/`.
-- [ ] A test email to `reachoutto@michaelmoser.engineer` arrived.
+- [x] A test email to `reachoutto@michaelmoser.engineer` arrived (verified in PER-26).
 - [ ] The `PRIVATE_TERMS` build secret is set. Proof: `cf builds list` shows it on the Workers
       Builds trigger, and the landing build passed the private-terms gate.
 - [ ] LinkedIn Post Inspector check passed, or noted as skipped while there are no posts.
