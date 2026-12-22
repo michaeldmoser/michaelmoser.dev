@@ -10,7 +10,6 @@ import { eleventyImageTransformPlugin } from '@11ty/eleventy-img'
 import syntaxHighlight from '@11ty/eleventy-plugin-syntaxhighlight'
 import { createNodeEngine, type MermanEngine } from '@mermanjs/node'
 import { build } from 'esbuild'
-import { load } from 'js-yaml'
 import markdownItContainer from 'markdown-it-container'
 import subsetFont from 'subset-font'
 import { calloutLabel, parseCalloutType } from './lib/callouts.ts'
@@ -353,7 +352,6 @@ export default function (eleventyConfig: UserConfig) {
       return false
     }
   )
-  eleventyConfig.addDataExtension('yaml', (contents: string) => load(contents))
   eleventyConfig.addCollection('posts', orderedPosts)
   eleventyConfig.addCollection('featuredPosts', featuredPosts)
   eleventyConfig.addCollection('tagPages', tagPages)
