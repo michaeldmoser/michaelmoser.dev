@@ -13,6 +13,7 @@
     "dev": "node --import tsx node_modules/@11ty/eleventy/cmd.cjs --config=eleventy.config.ts --input=src --serve --output=.dev-site",
     "test": "vitest run",
     "smoke": "node --import tsx scripts/smoke.ts",
+    "browser-check": "node --import tsx scripts/browser-check.ts",
     "typecheck": "tsc --noEmit",
     "lint": "biome check --error-on-warnings",
     "format": "biome check --write"
